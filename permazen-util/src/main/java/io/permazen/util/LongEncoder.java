@@ -606,6 +606,25 @@ public final class LongEncoder {
     /**
      * Skip a value from the input.
      *
+     * @param input input stream containing an encoded value
+     * @throws IllegalArgumentException if the first byte is {@code 0xff}
+     * @throws IllegalArgumentException if {@code input} is null
+     * @throws EOFException if there are not enough bytes
+     * @throws IOException if an I/O error occurs
+     */
+    public static void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null, "null input");
+        final int first = input.read();
+        if (first == -1)
+            throw new EOFException();
+        final int remain = LongEncoder.decodeLength(first) - 1;
+        if (remain > 0)
+            input.skipNBytes(remain);
+    }
+
+    /**
+     * Skip a value from the input.
+     *
      * @param reader input holding an encoded value
      * @throws IllegalArgumentException if the first byte is {@code 0xff}
      * @throws IllegalArgumentException if {@code reader} is null
