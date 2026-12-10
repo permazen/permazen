@@ -36,6 +36,7 @@ import java.util.Map;
  */
 public final class ApplicationClassLoader extends URLClassLoader {
 
+    private static final Object LOCK = new Object();
     private static final Map<ClassLoader, ApplicationClassLoader> INSTANCES = new MapMaker().weakKeys().makeMap();
     private static final LinkedHashSet<URI> EXTRA_URIS = new LinkedHashSet<>();     // sort URI's to avoid terrible URL.equals()
 
@@ -48,7 +49,7 @@ public final class ApplicationClassLoader extends URLClassLoader {
      */
     private ApplicationClassLoader(ClassLoader parent) {
         super(new URL[0], parent);
-        synchronized (ApplicationClassLoader.class) {
+        synchronized (ApplicationClassLoader.LOCK) {
             EXTRA_URIS.forEach(this::addURI);
         }
     }
@@ -80,7 +81,7 @@ public final class ApplicationClassLoader extends URLClassLoader {
         final URI uri = this.toURI(url);
 
         // Add to all extant instances (if new)
-        synchronized (ApplicationClassLoader.class) {
+        synchronized (ApplicationClassLoader.LOCK) {
             if (EXTRA_URIS.add(uri))
                 INSTANCES.values().forEach(loader -> loader.addURI(uri));
         }
@@ -155,10 +156,10 @@ public final class ApplicationClassLoader extends URLClassLoader {
      * @return corresponding {@link ApplicationClassLoader}, or {@code parent} if {@code parent}
      *  is itself already an {@link ApplicationClassLoader}
      */
-    public static synchronized ApplicationClassLoader getInstance(ClassLoader parent) {
+    public static ApplicationClassLoader getInstance(ClassLoader parent) {
         if (parent instanceof ApplicationClassLoader)
             return (ApplicationClassLoader)parent;
-        synchronized (ApplicationClassLoader.class) {
+        synchronized (ApplicationClassLoader.LOCK) {
             return INSTANCES.computeIfAbsent(parent, ApplicationClassLoader::new);
         }
     }
