@@ -772,6 +772,12 @@ public final class ByteData implements Comparable<ByteData> {
             }
         }
 
+        // The "synchronized" keyword is missing from ByteArrayInputStream.mark()
+        @Override
+        public void mark(int readAheadLimit) {
+            super.mark(readAheadLimit);
+        }
+
     // Other Methods
 
         /**
