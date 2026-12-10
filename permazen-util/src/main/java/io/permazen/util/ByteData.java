@@ -741,7 +741,13 @@ public final class ByteData implements Comparable<ByteData> {
 // Reader
 
     /**
-     * Reads out the data from an underlying {@link ByteData} instance.
+     * Reads out data from an underlying {@link ByteData} instance.
+     *
+     * <p>
+     * Instances keep a current offset into the underlying {@link ByteData}, available via {@link #getOffset}, which
+     * determines the next byte. The initial value for this offset may be non-zero, e.g., for instances created via
+     * {@link ByteData#newReader(int)}. Regardless its initial value, the offset may be adjusted over the entire range
+     * of the underlying {@link ByteData} via {@link #advance advance()} and {@link #unread(int) unread()}.
      *
      * <p>
      * Instances are thread safe and fully support {@link InputStream#available} and mark/reset.
@@ -838,6 +844,10 @@ public final class ByteData implements Comparable<ByteData> {
          * Unread the specified number of previously read bytes.
          *
          * <p>
+         * The name of this method is slightly misleading: for instances created with a non-zero offset, it's possible
+         * to "unread" bytes that were skipped over at instance creation and never actually read.
+         *
+         * <p>
          * Upon return this instance's current offset will be decremented by {@code len} bytes.
          *
          * @param len the number of bytes to unread
@@ -851,7 +861,7 @@ public final class ByteData implements Comparable<ByteData> {
         }
 
         /**
-         * Get the number of bytes remaining.
+         * Get the number of bytes remaining in this instance.
          *
          * @return bytes remaining
          */
@@ -883,12 +893,17 @@ public final class ByteData implements Comparable<ByteData> {
         }
 
         /**
-         * Obtain a {@link ByteData} instance containing all of the data read from this instance so far.
+         * Obtain a {@link ByteData} instance containing the data in the underlying {@link ByteData}
+         * instance up to the current offset.
+         *
+         * <p>
+         * The name of this method is slightly misleading: for instances created with a non-zero offset, this
+         * method returns data that was skipped over at instance creation and never actually read.
          *
          * <p>
          * This does not change the current read offset.
          *
-         * @return all data read so far
+         * @return the underlying data up to the current offset
          */
         public synchronized ByteData dataReadSoFar() {
             return new ByteData(this.buf, this.data.min, this.pos);
@@ -900,7 +915,7 @@ public final class ByteData implements Comparable<ByteData> {
          * <p>
          * This does not change the current read offset.
          *
-         * @return all unread data
+         * @return the underlying data starting from the current offset
          */
         public synchronized ByteData dataNotYetRead() {
             return new ByteData(this.buf, this.pos, this.count);
@@ -912,7 +927,7 @@ public final class ByteData implements Comparable<ByteData> {
          * <p>
          * Upon return this instance's current offset will be positioned at the end of the data.
          *
-         * @return bytes read
+         * @return the underlying data starting from the current offset
          */
         public synchronized ByteData readRemaining() {
             final ByteData result = this.dataNotYetRead();
