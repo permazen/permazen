@@ -110,7 +110,10 @@ public final class ByteUtil {
      * @see #writeInt writeInt()
      */
     public static int readInt(ByteData.Reader reader) {
-        return (reader.readByte() << 24) | (reader.readByte() << 16) | (reader.readByte() << 8) | reader.readByte();
+        return (reader.readByte() << 24)
+             | (reader.readByte() << 16)
+             | (reader.readByte() << 8)
+             |  reader.readByte();
     }
 
     /**
@@ -138,10 +141,14 @@ public final class ByteUtil {
      */
     public static long readLong(ByteData.Reader reader) {
         return
-            ((long)reader.readByte() << 56) | ((long)reader.readByte() << 48)
-          | ((long)reader.readByte() << 40) | ((long)reader.readByte() << 32)
-          | ((long)reader.readByte() << 24) | ((long)reader.readByte() << 16)
-          | ((long)reader.readByte() <<  8) |  (long)reader.readByte();
+            ((long)reader.readByte() << 56)
+          | ((long)reader.readByte() << 48)
+          | ((long)reader.readByte() << 40)
+          | ((long)reader.readByte() << 32)
+          | ((long)reader.readByte() << 24)
+          | ((long)reader.readByte() << 16)
+          | ((long)reader.readByte() <<  8)
+          |  (long)reader.readByte();
     }
 
     /**
