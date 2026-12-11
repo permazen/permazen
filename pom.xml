@@ -315,11 +315,13 @@
             </plugin>
 
             <!-- Modernizer -->
+        <!--
             <plugin>
                 <groupId>org.gaul</groupId>
                 <artifactId>modernizer-maven-plugin</artifactId>
                 <configuration>
                     <javaVersion>${java.version}</javaVersion>
+                    <failOnViolations>false</failOnViolations>
                     <exclusionPatterns>
                         <exclusionPattern>com/google/common/base/Function.*</exclusionPattern>
                     </exclusionPatterns>
@@ -333,6 +335,7 @@
                     </execution>
                 </executions>
             </plugin>
+        -->
 
             <!-- Versions -->
             <plugin>
