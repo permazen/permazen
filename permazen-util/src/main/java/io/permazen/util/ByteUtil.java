@@ -8,6 +8,10 @@ package io.permazen.util;
 import com.google.common.base.Converter;
 import com.google.common.base.Preconditions;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Optional;
 
 /**
@@ -107,7 +111,7 @@ public final class ByteUtil {
      * @return decoded integer
      * @throws IndexOutOfBoundsException if less than four bytes remain in {@code reader}
      * @throws NullPointerException if {@code reader} is null
-     * @see #writeInt writeInt()
+     * @see #writeInt(ByteData.Writer, int) writeInt()
      */
     public static int readInt(ByteData.Reader reader) {
         return (reader.readByte() << 24)
@@ -117,12 +121,32 @@ public final class ByteUtil {
     }
 
     /**
+     * Read an {@code int} as four big-endian bytes.
+     *
+     * @param input input stream
+     * @return decoded integer
+     * @throws EOFException if less than four bytes remain in {@code input}
+     * @throws IOException if an I/O error occurs
+     * @throws NullPointerException if {@code input} is null
+     * @see #writeInt(OutputStream, int) writeInt()
+     */
+    public static int readInt(InputStream input) throws IOException {
+        final byte[] bytes = input.readNBytes(4);
+        if (bytes.length != 4)
+            throw new EOFException();
+        return ((bytes[0] & 0xff) << 24)
+             | ((bytes[1] & 0xff) << 16)
+             | ((bytes[2] & 0xff) <<  8)
+             |  (bytes[3] & 0xff);
+    }
+
+    /**
      * Write an {@code int} as four big-endian bytes.
      *
      * @param writer byte destination
      * @param value value to write
-     * @see #readInt readInt()
      * @throws NullPointerException if {@code writer} is null
+     * @see #readInt(ByteData.Reader) readInt()
      */
     public static void writeInt(ByteData.Writer writer, int value) {
         writer.write(value >> 24);
@@ -132,12 +156,29 @@ public final class ByteUtil {
     }
 
     /**
+     * Write an {@code int} as four big-endian bytes.
+     *
+     * @param output output stream
+     * @param value value to write
+     * @throws IOException if an I/O error occurs
+     * @throws NullPointerException if {@code output} is null
+     * @see #readInt(InputStream) readInt()
+     */
+    public static void writeInt(OutputStream output, int value) throws IOException {
+        output.write(value >> 24);
+        output.write(value >> 16);
+        output.write(value >> 8);
+        output.write(value);
+    }
+
+    /**
      * Read a {@code long} as eight big-endian bytes.
      *
      * @param reader input
      * @return decoded long
      * @throws IndexOutOfBoundsException if less than eight bytes remain in {@code reader}
-     * @see #writeLong writeLong()
+     * @throws NullPointerException if {@code reader} is null
+     * @see #writeLong(ByteData.Writer, long) writeLong()
      */
     public static long readLong(ByteData.Reader reader) {
         return
@@ -152,12 +193,36 @@ public final class ByteUtil {
     }
 
     /**
+     * Read a {@code long} as eight big-endian bytes.
+     *
+     * @param input input stream
+     * @return decoded long
+     * @throws EOFException if less than eight bytes remain in {@code input}
+     * @throws IOException if an I/O error occurs
+     * @throws NullPointerException if {@code input} is null
+     * @see #writeLong(OutputStream, long) writeLong()
+     */
+    public static long readLong(InputStream input) throws IOException {
+        final byte[] bytes = input.readNBytes(8);
+        if (bytes.length != 8)
+            throw new EOFException();
+        return ((long)(bytes[0] & 0xff) << 56)
+             | ((long)(bytes[1] & 0xff) << 48)
+             | ((long)(bytes[2] & 0xff) << 40)
+             | ((long)(bytes[3] & 0xff) << 32)
+             | ((long)(bytes[4] & 0xff) << 24)
+             | ((long)(bytes[5] & 0xff) << 16)
+             | ((long)(bytes[6] & 0xff) <<  8)
+             |  (long)(bytes[7] & 0xff);
+    }
+
+    /**
      * Write a {@code long} as eight big-endian bytes.
      *
      * @param writer byte destination
      * @param value value to write
-     * @see #readLong readLong()
      * @throws NullPointerException if {@code writer} is null
+     * @see #readLong(ByteData.Reader) readLong()
      */
     public static void writeLong(ByteData.Writer writer, long value) {
         writer.write((int)(value >> 56));
@@ -168,6 +233,26 @@ public final class ByteUtil {
         writer.write((int)(value >> 16));
         writer.write((int)(value >> 8));
         writer.write((int)value);
+    }
+
+    /**
+     * Write a {@code long} as eight big-endian bytes.
+     *
+     * @param output output stream
+     * @param value value to write
+     * @throws IOException if an I/O error occurs
+     * @throws NullPointerException if {@code output} is null
+     * @see #readLong(InputStream) readLong()
+     */
+    public static void writeLong(OutputStream output, long value) throws IOException {
+        output.write((int)(value >> 56));
+        output.write((int)(value >> 48));
+        output.write((int)(value >> 40));
+        output.write((int)(value >> 32));
+        output.write((int)(value >> 24));
+        output.write((int)(value >> 16));
+        output.write((int)(value >> 8));
+        output.write((int)value);
     }
 
     /**
