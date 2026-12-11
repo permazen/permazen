@@ -39,6 +39,7 @@ import java.util.Date;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
@@ -48,101 +49,109 @@ public class EncodingTest extends TestSupport {
 
     private final EncodingRegistry registry = new DefaultEncodingRegistry();
 
-    @Test(dataProvider = "cases")
-    public void testEncoding(String typeName, Object[] values) throws Exception {
+    @Test(dataProvider = "encodingValues")
+    public <T> void testEncoding(String typeName, T value) throws Exception {
+
         final EncodingId encodingId = EncodingIds.builtin(typeName);
-        final Encoding<?> encoding = registry.getEncoding(encodingId);
+        @SuppressWarnings("unchecked")
+        final Encoding<T> encoding = (Encoding<T>)registry.getEncoding(encodingId);
         assert encoding != null : "didn't find \"" + typeName + "\"";
-        this.testEncoding2(encoding, values);
-    }
 
-    @SuppressWarnings("unchecked")
-    private <T> void testEncoding2(Encoding<T> encoding, Object[] values) throws Exception {
-        this.testEncoding3(encoding, (T[])values);
-    }
+        // Test binary encoding
+        final ByteData.Writer writer = ByteData.newWriter();
+        encoding.write(writer, value);
+        final ByteData binary = writer.toByteData();
+        final T value2 = encoding.read(binary.newReader());
+        this.assertEquals(encoding, value2, value);
 
-    private <T> void testEncoding3(Encoding<T> encoding, T[] values) throws Exception {
-        final ByteData[] encodings = new ByteData[values.length];
-        for (int i = 0; i < values.length; i++) {
-            final T value = values[i];
+        // Test string encoding
+        if (value != null) {
+            Assert.assertEquals(encoding.toString(value2), encoding.toString(value));
+            final String s = encoding.toString(value);
+            this.checkValidString(value, s);
+            final T value3 = encoding.fromString(s);
+            this.assertEquals(encoding, value3, value);
+        } else {
+            try {
+                encoding.toString(null);
+                assert false;
+            } catch (IllegalArgumentException e) {
+                // expected
+            }
+        }
 
-            // Binary encoding
-            final ByteData.Writer writer = ByteData.newWriter();
-            encoding.write(writer, value);
-            encodings[i] = writer.toByteData();
-            final T value2 = encoding.read(encodings[i].newReader());
-            this.assertEquals(encoding, value2, value);
+        // Test "list" style string encoding for some primitive arrays
+        if (encoding instanceof Base64ArrayEncoding) {
+            final Base64ArrayEncoding<T, ?> arrayType = (Base64ArrayEncoding<T, ?>)encoding;
 
             // String encoding
             if (value != null) {
-                Assert.assertEquals(encoding.toString(value2), encoding.toString(value));
-                final String s = encoding.toString(value);
-                this.checkValidString(value, s);
-                final T value3 = encoding.fromString(s);
-                this.assertEquals(encoding, value3, value);
+                Assert.assertEquals(arrayType.toString(value2, false), arrayType.toString(value, false));
+                final String s = arrayType.toString(value, false);
+                final T value3 = arrayType.fromString(s);
+                this.assertEquals(arrayType, value3, value);
             } else {
                 try {
-                    encoding.toString(null);
+                    arrayType.toString(null, false);
                     assert false;
                 } catch (IllegalArgumentException e) {
                     // expected
                 }
             }
+        }
 
-            // "list" style string encoding for some primitive arrays
-            if (encoding instanceof Base64ArrayEncoding) {
-                final Base64ArrayEncoding<T, ?> arrayType = (Base64ArrayEncoding<T, ?>)encoding;
+        // Test "list" style string encoding for some primitive arrays
+        if (encoding instanceof Base64ArrayEncoding) {
+            final Base64ArrayEncoding<T, ?> arrayType = (Base64ArrayEncoding<T, ?>)encoding;
 
-                // String encoding
-                if (value != null) {
-                    Assert.assertEquals(arrayType.toString(value2, false), arrayType.toString(value, false));
-                    final String s = arrayType.toString(value, false);
-                    final T value3 = arrayType.fromString(s);
-                    this.assertEquals(arrayType, value3, value);
-                } else {
-                    try {
-                        arrayType.toString(null, false);
-                        assert false;
-                    } catch (IllegalArgumentException e) {
-                        // expected
-                    }
-                }
-            }
+            // String encoding
+            Assert.assertEquals(arrayType.toString(value2, false), arrayType.toString(value, false));
+            final String s3 = arrayType.toString(value, false);
+            this.checkValidString(value, s3);
+            final T value5 = arrayType.fromString(s3);
+            this.assertEquals(arrayType, value5, value);
+        }
+    }
 
-            // "list" style string encoding for some primitive arrays
-            if (encoding instanceof Base64ArrayEncoding) {
-                final Base64ArrayEncoding<T, ?> arrayType = (Base64ArrayEncoding<T, ?>)encoding;
+    @Test(dataProvider = "encodingSortOrder")
+    public <T> void testEncoding(String typeName, T[] values) throws Exception {
 
-                // String encoding
-                Assert.assertEquals(arrayType.toString(value2, false), arrayType.toString(value, false));
-                final String s3 = arrayType.toString(value, false);
-                this.checkValidString(value, s3);
-                final T value5 = arrayType.fromString(s3);
-                this.assertEquals(arrayType, value5, value);
-            }
+        final EncodingId encodingId = EncodingIds.builtin(typeName);
+        @SuppressWarnings("unchecked")
+        final Encoding<T> encoding = (Encoding<T>)registry.getEncoding(encodingId);
+        assert encoding != null : "didn't find \"" + typeName + "\"";
 
-            // Check sort order
-            if (i > 0) {
-                final T previous = values[i - 1];
-                final boolean bytesEqual = encodings[i - 1].compareTo(encodings[i]) == 0;
-                final boolean bytesLessThan = encodings[i - 1].compareTo(encodings[i]) < 0;
-                final boolean fieldEqual = encoding.compare(previous, value) == 0;
-                final boolean fieldLessThan = encoding.compare(previous, value) < 0;
+        final ByteData[] encodings = Stream.of(values)
+          .map(value -> {
+            final ByteData.Writer writer = ByteData.newWriter();
+            encoding.write(writer, value);
+            return writer.toByteData();
+          })
+          .toArray(ByteData[]::new);
 
-                final String vstr = value != null ? "\"" + encoding.toString(value) + "\"" : "null";
-                final String pstr = previous != null ? "\"" + encoding.toString(previous) + "\"" : "null";
+        // Test sort order
+        for (int i = 1; i < values.length; i++) {
+            final T value = values[i];
+            final T previous = values[i - 1];
 
-                Assert.assertTrue(bytesLessThan || bytesEqual, "Binary sort failure @ " + i + ": expected "
-                  + pstr + " [" + ByteUtil.toString(encodings[i - 1]) + "] <= "
-                  + vstr + " [" + ByteUtil.toString(encodings[i]) + "]");
-                Assert.assertTrue(fieldLessThan || fieldEqual, "Java sort failure @ " + i + ": expected "
-                  + pstr + " <= " + vstr);
+            final boolean bytesEqual = encodings[i - 1].compareTo(encodings[i]) == 0;
+            final boolean bytesLessThan = encodings[i - 1].compareTo(encodings[i]) < 0;
+            final boolean fieldEqual = encoding.compare(previous, value) == 0;
+            final boolean fieldLessThan = encoding.compare(previous, value) < 0;
 
-                Assert.assertEquals(bytesEqual, fieldEqual, "equality mismatch @ " + i + ": "
-                  + pstr + " and " + vstr);
-                Assert.assertEquals(bytesLessThan, fieldLessThan, "less-than mismatch @ " + i + ": "
-                  + pstr + " and " + vstr);
-            }
+            final String vstr = value != null ? "\"" + encoding.toString(value) + "\"" : "null";
+            final String pstr = previous != null ? "\"" + encoding.toString(previous) + "\"" : "null";
+
+            Assert.assertTrue(bytesLessThan || bytesEqual, "Binary sort failure @ " + i + ": expected "
+              + pstr + " [" + ByteUtil.toString(encodings[i - 1]) + "] <= "
+              + vstr + " [" + ByteUtil.toString(encodings[i]) + "]");
+            Assert.assertTrue(fieldLessThan || fieldEqual, "Java sort failure @ " + i + ": expected "
+              + pstr + " <= " + vstr);
+
+            Assert.assertEquals(bytesEqual, fieldEqual, "equality mismatch @ " + i + ": "
+              + pstr + " and " + vstr);
+            Assert.assertEquals(bytesLessThan, fieldLessThan, "less-than mismatch @ " + i + ": "
+              + pstr + " and " + vstr);
         }
     }
 
@@ -192,8 +201,24 @@ public class EncodingTest extends TestSupport {
             Assert.assertTrue(Arrays.deepEquals((Object[])expected, (Object[])actual), message);
     }
 
-    @DataProvider(name = "cases")
-    public Object[][] genCases() throws Exception {
+    @DataProvider(name = "encodingValues")
+    public Object[][] genValueCases() throws Exception {
+        return Stream.of(getTestCases())
+          .flatMap(array -> {
+            final String typeName = (String)array[0];
+            final Object[] values = (Object[])array[1];
+            return Stream.of(values)
+              .map(value -> new Object[] { typeName, value });
+          })
+          .toArray(Object[][]::new);
+    }
+
+    @DataProvider(name = "encodingSortOrder")
+    public Object[][] genSortOrderCases() throws Exception {
+        return this.getTestCases();
+    }
+
+    public Object[][] getTestCases() throws Exception {
         return new Object[][] {
 
             {   "boolean", new Boolean[] {
