@@ -64,6 +64,12 @@ public class EncodingTest extends TestSupport {
         final T value2 = encoding.read(binary.newReader());
         this.assertEquals(encoding, value2, value);
 
+        // Test skip()
+        final ByteData.Reader reader = binary.newReader();
+        Assert.assertEquals(reader.remain(), binary.size());
+        encoding.skip(reader);
+        Assert.assertEquals(reader.remain(), 0);
+
         // Test string encoding
         if (value != null) {
             Assert.assertEquals(encoding.toString(value2), encoding.toString(value));

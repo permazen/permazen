@@ -160,11 +160,15 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
     @Override
     public void skip(ByteData.Reader reader) {
         final int flag = reader.readByte();
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
-        if (flag == FLAG_ZERO)
+        if (flag == FLAG_ZERO) {
+            UnsignedIntEncoder.skip(reader);
             return;
+        }
+        LongEncoder.skip(reader);
         while (true) {
-            final int value = reader.readByte();
+            int value = reader.readByte();
+            if (flag == FLAG_NEGATIVE)
+                value = ~value;
             if ((value & 0x0f) == 0)
                 break;
         }
