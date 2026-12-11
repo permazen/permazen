@@ -274,6 +274,23 @@ public final class UnsignedIntEncoder {
     }
 
     /**
+     * Skip a value from the input.
+     *
+     * @param input input stream containing an encoded value
+     * @throws IllegalArgumentException if {@code input} is null
+     * @throws EOFException if there are not enough bytes
+     * @throws IOException if an I/O error occurs
+     */
+    public static void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null, "null input");
+        final int first = input.read();
+        if (first == -1)
+            throw new EOFException();
+        if (first >= MIN_MULTI_BYTE_VALUE)
+            input.skipNBytes(first - MIN_MULTI_BYTE_VALUE + 1);
+    }
+
+    /**
      * Determine the length (in bytes) of an encoded value based on the first byte.
      *
      * @param first first byte of encoded value (in lower eight bits; other bits are ignored)
