@@ -19,6 +19,7 @@ import io.permazen.kv.mvcc.Mutations;
 import io.permazen.util.ByteData;
 
 import java.io.Closeable;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -117,7 +118,7 @@ public class KeyWatchTracker implements Closeable {
         // Initialize
         CacheBuilder<KeyFuture, KeyInfo> cacheBuilder = CacheBuilder.newBuilder()
           .maximumSize(capacity)
-          .expireAfterWrite(maxLifetime, TimeUnit.SECONDS)
+          .expireAfterWrite(Duration.ofSeconds(maxLifetime))
           .<KeyFuture, KeyInfo>removalListener(new RemovalListener<KeyFuture, KeyInfo>() {
             @Override
             public void onRemoval(RemovalNotification<KeyFuture, KeyInfo> notification) {
