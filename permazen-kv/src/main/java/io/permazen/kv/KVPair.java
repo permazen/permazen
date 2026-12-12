@@ -44,12 +44,12 @@ public class KVPair {
      */
     public KVPair(Map.Entry<byte[], byte[]> entry) {
         Preconditions.checkArgument(entry != null, "null entry");
-        final byte[] key = entry.getKey();
-        final byte[] value = entry.getValue();
-        Preconditions.checkArgument(key != null, "null key");
-        Preconditions.checkArgument(value != null, "null value");
-        this.key = ByteData.of(key);
-        this.value = ByteData.of(value);
+        final byte[] entryKey = entry.getKey();
+        final byte[] entryValue = entry.getValue();
+        Preconditions.checkArgument(entryKey != null, "null key");
+        Preconditions.checkArgument(entryValue != null, "null value");
+        this.key = ByteData.of(entryKey);
+        this.value = ByteData.of(entryValue);
     }
 
     /**
