@@ -5,7 +5,6 @@
 
 package io.permazen.core;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 
 import io.permazen.encoding.AbstractEncoding;
@@ -64,7 +63,6 @@ class EnumValueBaseEncoding extends AbstractEncoding<EnumValue> {
 
     @Override
     public EnumValue read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
         final int ordinal = UnsignedIntEncoder.read(reader);
         try {
             return this.enumValueList.get(ordinal);
@@ -76,13 +74,11 @@ class EnumValueBaseEncoding extends AbstractEncoding<EnumValue> {
 
     @Override
     public void write(ByteData.Writer writer, EnumValue value) {
-        Preconditions.checkArgument(writer != null);
         UnsignedIntEncoder.write(writer, this.validate(value).getOrdinal());
     }
 
     @Override
     public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
         UnsignedIntEncoder.skip(reader);
     }
 
