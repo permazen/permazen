@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.java.Primitive;
@@ -26,22 +28,19 @@ public abstract class IntegralEncoding<T extends Number> extends NumberEncoding<
     }
 
     @Override
-    public T read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return this.downCast(LongEncoder.read(reader));
+    public T read(InputStream input) throws IOException {
+        return this.downCast(LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, T value) {
+    public void write(OutputStream output, T value) throws IOException {
         Preconditions.checkArgument(value != null, "null value");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, this.upCast(value));
+        LongEncoder.write(output, this.upCast(value));
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
     }
 
     @Override

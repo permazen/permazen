@@ -14,7 +14,10 @@ import io.permazen.util.ByteData;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -32,7 +35,7 @@ public class DoubleArrayEncoding extends Base64ArrayEncoding<double[], Double> {
     private static final long serialVersionUID = 7502947488125172882L;
 
     private static final int NUM_BYTES = 8;
-    private static final ByteData END = ByteData.zeros(NUM_BYTES);
+    private static final byte[] END = new byte[NUM_BYTES];
 
     private final DoubleEncoding doubleType = new DoubleEncoding(null);
 
@@ -42,34 +45,32 @@ public class DoubleArrayEncoding extends Base64ArrayEncoding<double[], Double> {
     }
 
     @Override
-    public double[] read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public double[] read(InputStream input) throws IOException {
         final ArrayList<Double> list = new ArrayList<>();
         while (true) {
-            final ByteData next = reader.readBytes(NUM_BYTES);
-            if (next.equals(END))
+            final byte[] next = this.readExactlyNBytes(input, NUM_BYTES);
+            if (Arrays.equals(next, END))
                 break;
-            list.add(this.doubleType.read(next.newReader()));
+            list.add(this.doubleType.read(ByteData.of(next).newReader()));
         }
         return this.createArray(list);
     }
 
     @Override
-    public void write(ByteData.Writer writer, double[] array) {
+    public void write(OutputStream output, double[] array) throws IOException {
         Preconditions.checkArgument(array != null, "null array");
-        Preconditions.checkArgument(writer != null);
+        Preconditions.checkArgument(output != null);
         final int length = this.getArrayLength(array);
         for (int i = 0; i < length; i++)
-            this.doubleType.write(writer, array[i]);
-        writer.write(END);
+            this.doubleType.write(output, array[i]);
+        output.write(END);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public void skip(InputStream input) throws IOException {
         while (true) {
-            final ByteData next = reader.readBytes(NUM_BYTES);
-            if (next.equals(END))
+            final byte[] next = this.readExactlyNBytes(input, NUM_BYTES);
+            if (Arrays.equals(next, END))
                 break;
         }
     }

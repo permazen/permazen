@@ -9,8 +9,9 @@ import com.google.common.base.Converter;
 import com.google.common.base.Preconditions;
 import com.google.common.reflect.TypeToken;
 
-import io.permazen.util.ByteData;
-
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
 
@@ -119,18 +120,18 @@ public class ConvertedEncoding<T, S> extends AbstractEncoding<T> {
 // Encoding
 
     @Override
-    public T read(ByteData.Reader reader) {
-        return this.converter.reverse().convert(this.delegate.read(reader));
+    public T read(InputStream input) throws IOException {
+        return this.converter.reverse().convert(this.delegate.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, T obj) {
-        this.delegate.write(writer, this.converter.convert(obj));
+    public void write(OutputStream output, T obj) throws IOException {
+        this.delegate.write(output, this.converter.convert(obj));
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        this.delegate.skip(reader);
+    public void skip(InputStream input) throws IOException {
+        this.delegate.skip(input);
     }
 
     @Override

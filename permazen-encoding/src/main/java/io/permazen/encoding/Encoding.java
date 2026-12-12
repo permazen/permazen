@@ -12,6 +12,10 @@ import io.permazen.util.ByteData;
 import io.permazen.util.NaturalSortAware;
 import io.permazen.util.XMLUtil;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.Serializable;
 import java.util.Comparator;
 import java.util.OptionalInt;
@@ -97,7 +101,36 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializab
     TypeToken<T> getTypeToken();
 
     /**
-     * Read a value from the given input.
+     * Decode a value by reading bytes from given input stream.
+     *
+     * <p>
+     * The input stream must support {@linkplain InputStream#mark mark/reset},
+     * and any pre-existing mark on {@code input} may be invalidated by this method.
+     *
+     * <p>
+     * If there is not enough data to decode a value, this method <i>must</i> throw {@link EOFException}.
+     *
+     * @param input input stream
+     * @return decoded value (possibly null)
+     * @throws IllegalArgumentException if invalid input is encountered
+     * @throws EOFException if the input is truncated
+     * @throws IOException if mark/reset is required but {@code input} doesn't support it
+     * @throws IOException if an I/O error occurs
+     * @throws IllegalArgumentException if {@code input} is null
+     */
+    T read(InputStream input) throws IOException;
+
+    /**
+     * Decode a value by reading bytes from the given {@link ByteData.Reader}.
+     *
+     * <p>
+     * Any pre-existing {@linkplain InputStream#mark mark} on {@code reader} may be invalidated by this method;
+     * instead, use {@link ByteData.Reader#getOffset getOffset()}, {@link ByteData.Reader#unread unread()}, etc.
+     *
+     * <p>
+     * The implementation in {@link Encoding} delegates to {@link #read(InputStream)},
+     * throwing a {@link IndexOutOfBoundsException} if an {@link EOFException} occurs,
+     * or a {@link RuntimeException} if an {@link IOException} occurs (which it shouldn't).
      *
      * @param reader byte input
      * @return decoded value (possibly null)
@@ -105,17 +138,46 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializab
      * @throws IndexOutOfBoundsException if input is truncated
      * @throws IllegalArgumentException if {@code reader} is null
      */
-    T read(ByteData.Reader reader);
+    default T read(ByteData.Reader reader) {
+        try {
+            return this.read((InputStream)reader);
+        } catch (EOFException e) {
+            throw (IndexOutOfBoundsException)new IndexOutOfBoundsException().initCause(e);
+        } catch (IOException e) {
+            throw new RuntimeException("unexpected error", e);
+        }
+    }
 
     /**
-     * Write a value to the given output.
+     * Write a value to the given output stream.
+     *
+     * @param output output stream
+     * @param value value to write (possibly null)
+     * @throws IllegalArgumentException if {@code value} is null and this encoding does not support null
+     * @throws IllegalArgumentException if {@code output} is null
+     * @throws IOException if an I/O error occurs
+     */
+    void write(OutputStream output, T value) throws IOException;
+
+    /**
+     * Write a value to the given {@link ByteData.Writer}.
+     *
+     * <p>
+     * The implementation in {@link Encoding} delegates to {@link #write(OutputStream, T)},
+     * throwing a {@link RuntimeException} if an {@link IOException} occurs (which it shouldn't).
      *
      * @param writer byte output
      * @param value value to write (possibly null)
      * @throws IllegalArgumentException if {@code value} is null and this encoding does not support null
      * @throws IllegalArgumentException if {@code writer} is null
      */
-    void write(ByteData.Writer writer, T value);
+    default void write(ByteData.Writer writer, T value) {
+        try {
+            this.write((OutputStream)writer, value);
+        } catch (IOException e) {
+            throw new RuntimeException("unexpected error", e);
+        }
+    }
 
     /**
      * Get the default value for this encoding encoded as a byte string.
@@ -149,20 +211,56 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializab
     T getDefaultValue();
 
     /**
-     * Read and discard an encoded value from the given input.
+     * Decode and then discard a value by reading bytes from the given input stream.
      *
      * <p>
-     * If the value skipped over is invalid, this method may, but is not required to, throw {@link IllegalArgumentException}.
+     * The input stream must support {@linkplain InputStream#mark mark/reset},
+     * and any pre-existing mark on {@code input} may be invalidated by this method.
      *
      * <p>
-     * If the value skipped over is truncated, this method <i>must</i> throw {@link IndexOutOfBoundsException}.
+     * If the value skipped over is complete but invalid, this method may, but is not required to,
+     * throw {@link IllegalArgumentException}.
+     *
+     * <p>
+     * If there is not enough data to decode a value, this method <i>must</i> throw {@link EOFException}.
+     *
+     * @param input input stream
+     * @throws IllegalArgumentException if invalid input is encountered
+     * @throws EOFException if input is truncated
+     * @throws IllegalArgumentException if {@code input} is null
+     * @throws IOException if mark/reset is required but {@code input} doesn't support it
+     * @throws IOException if an I/O error occurs
+     */
+    void skip(InputStream input) throws IOException;
+
+    /**
+     * Decode and then discard a value by reading bytes from the given {@link ByteData.Reader}.
+     *
+     * <p>
+     * If the value is invalid, this method may, but is not required to, throw {@link IllegalArgumentException}.
+     *
+     * <p>
+     * If there is not enough data to decode a value, this method <i>must</i> throw {@link IndexOutOfBoundsException}.
+     *
+     * <p>
+     * The implementation in {@link Encoding} delegates to {@link #skip(InputStream)},
+     * throwing a {@link IndexOutOfBoundsException} if an {@link EOFException} occurs,
+     * or a {@link RuntimeException} if an {@link IOException} occurs (which it shouldn't).
      *
      * @param reader byte input
      * @throws IllegalArgumentException if invalid input is encountered
      * @throws IndexOutOfBoundsException if input is truncated
      * @throws IllegalArgumentException if {@code reader} is null
      */
-    void skip(ByteData.Reader reader);
+    default void skip(ByteData.Reader reader) {
+        try {
+            this.skip((InputStream)reader);
+        } catch (EOFException e) {
+            throw (IndexOutOfBoundsException)new IndexOutOfBoundsException().initCause(e);
+        } catch (IOException e) {
+            throw new RuntimeException("unexpected error", e);
+        }
+    }
 
     /**
      * Encode a non-null value as a {@link String} for later decoding by {@link #fromString fromString()}.
@@ -351,7 +449,7 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializab
     }
 
     /**
-     * Encode the given value into a {@code byte[]} array.
+     * Encode the given value into a byte string.
      *
      * <p>
      * The implementation in {@link Encoding} creates a temporary {@link ByteData.Writer}
@@ -368,11 +466,12 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializab
     }
 
     /**
-     * Decode a valid from the given byte string.
+     * Decode a value represented by the given {@link ByteData}.
      *
      * <p>
-     * The implementation in {@link Encoding} creates a temporary {@link ByteData.Reader}
-     * and then delegates to {@link #read read()}.
+     * The implementation in {@link Encoding} creates a temporary {@link ByteData.Reader},
+     * delegates to {@link #read read()}, and then verifies that all of the data was consumed.
+     * If there are any unconsumed bytes, an {@link IllegalArgumentException} is thrown.
      *
      * @param bytes encoded value
      * @return decoded value, possibly null

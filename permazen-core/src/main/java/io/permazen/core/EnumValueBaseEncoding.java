@@ -13,6 +13,9 @@ import io.permazen.encoding.EncodingId;
 import io.permazen.util.ByteData;
 import io.permazen.util.UnsignedIntEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -73,13 +76,34 @@ class EnumValueBaseEncoding extends AbstractEncoding<EnumValue> {
     }
 
     @Override
+    public EnumValue read(InputStream input) throws IOException {
+        final int ordinal = UnsignedIntEncoder.read(input);
+        try {
+            return this.enumValueList.get(ordinal);
+        } catch (IndexOutOfBoundsException e) {
+            throw new IllegalArgumentException(String.format(
+              "enum ordinal %d not in the range [0..%d)", ordinal, this.enumValueList.size()), e);
+        }
+    }
+
+    @Override
     public void write(ByteData.Writer writer, EnumValue value) {
         UnsignedIntEncoder.write(writer, this.validate(value).getOrdinal());
     }
 
     @Override
+    public void write(OutputStream output, EnumValue value) throws IOException {
+        UnsignedIntEncoder.write(output, this.validate(value).getOrdinal());
+    }
+
+    @Override
     public void skip(ByteData.Reader reader) {
         UnsignedIntEncoder.skip(reader);
+    }
+
+    @Override
+    public void skip(InputStream input) throws IOException {
+        UnsignedIntEncoder.skip(input);
     }
 
     @Override

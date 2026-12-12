@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.ByteUtil;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 import java.util.UUID;
 
@@ -37,23 +39,23 @@ public class UUIDEncoding extends AbstractEncoding<UUID> {
 // Encoding
 
     @Override
-    public UUID read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return new UUID(ByteUtil.readLong(reader) ^ MASK, ByteUtil.readLong(reader) ^ MASK);
+    public UUID read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        return new UUID(ByteUtil.readLong(input) ^ MASK, ByteUtil.readLong(input) ^ MASK);
     }
 
     @Override
-    public void write(ByteData.Writer writer, UUID uuid) {
+    public void write(OutputStream output, UUID uuid) throws IOException {
         Preconditions.checkArgument(uuid != null, "null uuid");
-        Preconditions.checkArgument(writer != null);
-        ByteUtil.writeLong(writer, uuid.getMostSignificantBits() ^ MASK);
-        ByteUtil.writeLong(writer, uuid.getLeastSignificantBits() ^ MASK);
+        Preconditions.checkArgument(output != null);
+        ByteUtil.writeLong(output, uuid.getMostSignificantBits() ^ MASK);
+        ByteUtil.writeLong(output, uuid.getLeastSignificantBits() ^ MASK);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(16);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        input.skipNBytes(16);
     }
 
     @Override

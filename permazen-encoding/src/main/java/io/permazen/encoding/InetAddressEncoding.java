@@ -5,10 +5,10 @@
 
 package io.permazen.encoding;
 
-import com.google.common.base.Preconditions;
-
-import io.permazen.util.ByteData;
-
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetAddress;
 import java.util.OptionalInt;
 
@@ -51,32 +51,49 @@ public class InetAddressEncoding extends AbstractInetAddressEncoding<InetAddress
     }
 
     @Override
-    protected int getLength(ByteData.Reader reader) {
-        switch (reader.readByte()) {
+    public void skip(InputStream input) throws IOException {
+        final int numBytesToSkip;
+        switch (input.read()) {
         case PREFIX_IPV4:
-            return Inet4AddressEncoding.LENGTH;
+            numBytesToSkip = Inet4AddressEncoding.LENGTH;
+            break;
         case PREFIX_IPV6:
-            return Inet6AddressEncoding.LENGTH;
+            numBytesToSkip = Inet6AddressEncoding.LENGTH;
+            break;
+        case -1:
+            throw new EOFException();
+        default:
+            throw new IllegalArgumentException("invalid encoded InetAddress");
+        }
+        input.skipNBytes(numBytesToSkip);
+    }
+
+    @Override
+    protected byte[] readAddressBytes(InputStream input) throws IOException {
+        switch (input.read()) {
+        case PREFIX_IPV4:
+            return this.readExactlyNBytes(input, Inet4AddressEncoding.LENGTH);
+        case PREFIX_IPV6:
+            return this.readExactlyNBytes(input, Inet6AddressEncoding.LENGTH);
+        case -1:
+            throw new EOFException();
         default:
             throw new IllegalArgumentException("invalid encoded InetAddress");
         }
     }
 
     @Override
-    public void write(ByteData.Writer writer, InetAddress addr) {
-        Preconditions.checkArgument(writer != null);
-        Preconditions.checkArgument(addr != null);
-        final byte[] bytes = addr.getAddress();
+    protected void writeAddressBytes(OutputStream output, byte[] bytes) throws IOException {
         switch (bytes.length) {
         case Inet4AddressEncoding.LENGTH:
-            writer.write(PREFIX_IPV4);
+            output.write(PREFIX_IPV4);
             break;
         case Inet6AddressEncoding.LENGTH:
-            writer.write(PREFIX_IPV6);
+            output.write(PREFIX_IPV6);
             break;
         default:
             throw new RuntimeException("internal error");
         }
-        writer.write(bytes);
+        output.write(bytes);
     }
 }

@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.Year;
 import java.util.OptionalInt;
 
@@ -33,22 +35,19 @@ public class YearEncoding extends AbstractEncoding<Year> {
 // Encoding
 
     @Override
-    public Year read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return Year.of((int)LongEncoder.read(reader));
+    public Year read(InputStream input) throws IOException {
+        return Year.of((int)LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, Year year) {
+    public void write(OutputStream output, Year year) throws IOException {
         Preconditions.checkArgument(year != null, "null year");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, year.getValue());
+        LongEncoder.write(output, year.getValue());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
     }
 
     @Override

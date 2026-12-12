@@ -9,8 +9,10 @@ import com.google.common.base.Preconditions;
 import com.google.common.reflect.TypeToken;
 
 import io.permazen.tuple.Tuple;
-import io.permazen.util.ByteData;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -38,11 +40,13 @@ public abstract class TupleEncoding<T extends Tuple> extends AbstractEncoding<T>
      *
      * @param typeToken this encoding's composite value type
      * @param encodings encodings to concatenate
-     * @throws IllegalArgumentException if {@code typeToken} or {@code encodings} is null
+     * @throws IllegalArgumentException if {@code typeToken} or {@code encodings} or any individual encoding is null
+     * @throws IllegalArgumentException if {@code encodings} is empty
      */
     protected TupleEncoding(TypeToken<T> typeToken, Encoding<?>... encodings) {
         super(typeToken);
         Preconditions.checkArgument(encodings != null, "null encodings");
+        Preconditions.checkArgument(encodings.length > 0, "zero encodings");
         Stream.of(encodings).forEach(encoding -> Preconditions.checkArgument(encoding != null, "null encoding"));
         this.encodings = new ArrayList<>(Arrays.<Encoding<?>>asList(encodings));
         this.size = this.encodings.size();
@@ -62,24 +66,29 @@ public abstract class TupleEncoding<T extends Tuple> extends AbstractEncoding<T>
 // Encoding
 
     @Override
-    public T read(ByteData.Reader reader) {
+    public T read(InputStream input) throws IOException {
         final Object[] values = new Object[this.size];
         for (int i = 0; i < this.size; i++)
-            values[i] = this.encodings.get(i).read(reader);
+            values[i] = this.encodings.get(i).read(input);
         return this.createTuple(values);
     }
 
     @Override
-    public void write(ByteData.Writer writer, T tuple) {
+    public void write(OutputStream output, T tuple) throws IOException {
         final List<Object> values = this.asList(tuple);
         for (int i = 0; i < this.size; i++)
-            this.encodings.get(i).validateAndWrite(writer, values.get(i));
+            this.validateAndWrite(this.encodings.get(i), output, values.get(i));
+    }
+
+    // This method exists solely to bind the generic type parameters
+    private <E> void validateAndWrite(Encoding<E> encoding, OutputStream output, Object value) throws IOException {
+        encoding.write(output, encoding.validate(value));
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
+    public void skip(InputStream input) throws IOException {
         for (Encoding<?> encoding : this.encodings)
-            encoding.skip(reader);
+            encoding.skip(input);
     }
 
     @Override

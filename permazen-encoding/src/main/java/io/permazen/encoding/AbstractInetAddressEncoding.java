@@ -10,6 +10,10 @@ import com.google.common.net.InetAddresses;
 
 import io.permazen.util.ByteData;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
@@ -36,33 +40,49 @@ abstract class AbstractInetAddressEncoding<T extends InetAddress> extends Abstra
 // Encoding
 
     @Override
-    public T read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public T read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        final byte[] bytes = this.readAddressBytes(input);
         final InetAddress addr;
         try {
-            addr = InetAddress.getByAddress(reader.readBytes(this.getLength(reader)).toByteArray());
+            addr = InetAddress.getByAddress(bytes);
         } catch (UnknownHostException e) {
             throw new RuntimeException("unexpected exception", e);
         }
-        return this.addrType.cast(addr);
+        try {
+            return this.addrType.cast(addr);
+        } catch (ClassCastException e) {
+            throw new IllegalArgumentException("invalid " + this.addrType.getName(), e);
+        }
     }
 
-    protected abstract int getLength(ByteData.Reader reader);
-
     @Override
-    public void write(ByteData.Writer writer, T addr) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, T addr) throws IOException {
+        Preconditions.checkArgument(output != null);
         Preconditions.checkArgument(addr != null);
-        final ByteData bytes = ByteData.of(addr.getAddress());
-        assert bytes.size() == this.getLength(bytes.newReader());
-        writer.write(bytes);
+        this.writeAddressBytes(output, addr.getAddress());
     }
 
-    @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(this.getLength(reader));
-    }
+    /**
+     * Read the IP address bytes from the given input stream.
+     *
+     * @param input input stream
+     * @return address bytes
+     * @throws EOFException if input is truncated
+     * @throws IOException if an I/O error occurs
+     * @throws NullPointerException if {@code input} is null
+     */
+    protected abstract byte[] readAddressBytes(InputStream input) throws IOException;
+
+    /**
+     * Write the IP address bytes to the given output stream so that they can later be read back by {@link #readAddressBytes}.
+     *
+     * @param output output stream
+     * @param bytes address bytes
+     * @throws IOException if an I/O error occurs
+     * @throws NullPointerException if either parameter is null
+     */
+    protected abstract void writeAddressBytes(OutputStream output, byte[] bytes) throws IOException;
 
     @Override
     public String toString(T addr) {

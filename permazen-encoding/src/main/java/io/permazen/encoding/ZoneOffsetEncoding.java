@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.ZoneOffset;
 import java.util.OptionalInt;
 
@@ -35,22 +37,21 @@ public class ZoneOffsetEncoding extends AbstractEncoding<ZoneOffset> {
 // Encoding
 
     @Override
-    public ZoneOffset read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return ZoneOffset.ofTotalSeconds(-(int)LongEncoder.read(reader));
+    public ZoneOffset read(InputStream input) throws IOException {
+        final long value = LongEncoder.read(input);
+        Preconditions.checkArgument((int)value == value, "invalid encoded ZoneOffset");
+        return ZoneOffset.ofTotalSeconds(-(int)value);
     }
 
     @Override
-    public void write(ByteData.Writer writer, ZoneOffset zoneOffset) {
+    public void write(OutputStream output, ZoneOffset zoneOffset) throws IOException {
         Preconditions.checkArgument(zoneOffset != null, "null zoneOffset");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, -zoneOffset.getTotalSeconds());       // negated because e.g. +10:00 is before +5:00
+        LongEncoder.write(output, -zoneOffset.getTotalSeconds());       // negated because e.g. +10:00 is before +5:00
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
     }
 
     @Override

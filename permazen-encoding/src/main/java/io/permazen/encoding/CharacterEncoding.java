@@ -7,8 +7,10 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
-
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.java.Primitive;
@@ -26,26 +28,30 @@ public class CharacterEncoding extends PrimitiveEncoding<Character> {
     }
 
     @Override
-    public Character read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        final int hi = reader.readByte();
-        final int lo = reader.readByte();
+    public Character read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        final int hi = input.read();
+        if (hi == -1)
+            throw new EOFException();
+        final int lo = input.read();
+        if (lo == -1)
+            throw new EOFException();
         return (char)((hi << 8) | lo);
     }
 
     @Override
-    public void write(ByteData.Writer writer, Character value) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, Character value) throws IOException {
+        Preconditions.checkArgument(output != null);
         final int hi = (int)value >> 8;
         final int lo = (int)value & 0xff;
-        writer.write(hi);
-        writer.write(lo);
+        output.write(hi);
+        output.write(lo);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(2);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        input.skipNBytes(2);
     }
 
     @Override

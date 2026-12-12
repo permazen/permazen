@@ -5,8 +5,9 @@
 
 package io.permazen.encoding;
 
-import io.permazen.util.ByteData;
-
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.java.Primitive;
@@ -26,16 +27,16 @@ public class VoidEncoding extends PrimitiveEncoding<Void> {
     }
 
     @Override
-    public Void read(ByteData.Reader reader) {
+    public Void read(InputStream input) throws IOException {
         return null;
     }
 
     @Override
-    public void write(ByteData.Writer writer, Void value) {
+    public void write(OutputStream output, Void value) throws IOException {
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
+    public void skip(InputStream input) throws IOException {
     }
 
     @Override

@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.UnsignedIntEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.java.Primitive;
@@ -36,22 +38,19 @@ public class UnsignedIntEncoding extends AbstractEncoding<Integer> {
 // Encoding
 
     @Override
-    public Integer read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return UnsignedIntEncoder.read(reader);
+    public Integer read(InputStream input) throws IOException {
+        return UnsignedIntEncoder.read(input);
     }
 
     @Override
-    public void write(ByteData.Writer writer, Integer value) {
+    public void write(OutputStream output, Integer value) throws IOException {
         Preconditions.checkArgument(value != null, "null value");
-        Preconditions.checkArgument(writer != null);
-        UnsignedIntEncoder.write(writer, value);
+        UnsignedIntEncoder.write(output, value);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(UnsignedIntEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        UnsignedIntEncoder.skip(input);
     }
 
     @Override

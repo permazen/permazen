@@ -9,8 +9,10 @@ import com.google.common.base.Preconditions;
 import com.google.common.primitives.Booleans;
 import com.google.common.reflect.TypeToken;
 
-import io.permazen.util.ByteData;
-
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.BitSet;
 import java.util.List;
 
@@ -38,12 +40,14 @@ public class BooleanArrayEncoding extends ArrayEncoding<boolean[], Boolean> {
     }
 
     @Override
-    public boolean[] read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public boolean[] read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
         final BitSet bits = new BitSet();
         int count = 0;
 loop:   while (true) {
-            int value = reader.readByte();
+            int value = input.read();
+            if (value == -1)
+                throw new EOFException();
             for (int shift = 6; shift >= 0; shift -= 2) {
                 switch ((value >> shift) & 0x03) {
                 case END:
@@ -66,26 +70,28 @@ loop:   while (true) {
     }
 
     @Override
-    public void write(ByteData.Writer writer, boolean[] array) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, boolean[] array) throws IOException {
+        Preconditions.checkArgument(output != null);
         int value = 0;
         for (int i = 0; i < array.length; i++) {
             final int phase = i % 4;
             final int shift = 2 * (3 - phase);
             value |= (array[i] ? TRUE : FALSE) << shift;
             if (phase == 3) {
-                writer.write(value);
+                output.write(value);
                 value = 0;
             }
         }
-        writer.write(value);
+        output.write(value);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
         while (true) {
-            int value = reader.readByte();
+            int value = input.read();
+            if (value == -1)
+                throw new EOFException();
             if ((value & 0xc0) == 0
               || (value & 0x30) == 0
               || (value & 0x0c) == 0

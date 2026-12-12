@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.ByteUtil;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.java.Primitive;
@@ -30,25 +32,25 @@ public class DoubleEncoding extends NumberEncoding<Double> {
     }
 
     @Override
-    public Double read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        long bits = ByteUtil.readLong(reader);
+    public Double read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        long bits = ByteUtil.readLong(input);
         bits ^= (bits & SIGN_BIT) == 0 ? NEG_XOR : POS_XOR;
         return Double.longBitsToDouble(bits);
     }
 
     @Override
-    public void write(ByteData.Writer writer, Double value) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, Double value) throws IOException {
+        Preconditions.checkArgument(output != null);
         long bits = Double.doubleToLongBits(value);
         bits ^= (bits & SIGN_BIT) != 0 ? NEG_XOR : POS_XOR;
-        ByteUtil.writeLong(writer, bits);
+        ByteUtil.writeLong(output, bits);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(8);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        input.skipNBytes(8);
     }
 
     @Override

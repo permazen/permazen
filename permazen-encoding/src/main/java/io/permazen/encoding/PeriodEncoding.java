@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.Period;
 import java.util.OptionalInt;
 
@@ -34,26 +36,23 @@ public class PeriodEncoding extends AbstractEncoding<Period> {
 // Encoding
 
     @Override
-    public Period read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return Period.of((int)LongEncoder.read(reader), (int)LongEncoder.read(reader), (int)LongEncoder.read(reader));
+    public Period read(InputStream input) throws IOException {
+        return Period.of((int)LongEncoder.read(input), (int)LongEncoder.read(input), (int)LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, Period period) {
+    public void write(OutputStream output, Period period) throws IOException {
         Preconditions.checkArgument(period != null, "null period");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, period.getYears());
-        LongEncoder.write(writer, period.getMonths());
-        LongEncoder.write(writer, period.getDays());
+        LongEncoder.write(output, period.getYears());
+        LongEncoder.write(output, period.getMonths());
+        LongEncoder.write(output, period.getDays());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
+        LongEncoder.skip(input);
+        LongEncoder.skip(input);
     }
 
     @Override

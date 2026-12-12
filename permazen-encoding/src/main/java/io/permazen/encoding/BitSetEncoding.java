@@ -11,6 +11,9 @@ import io.permazen.util.ByteData;
 import io.permazen.util.ByteUtil;
 import io.permazen.util.UnsignedIntEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.BitSet;
 import java.util.OptionalInt;
 
@@ -55,24 +58,23 @@ public class BitSetEncoding extends AbstractEncoding<BitSet> {
     }
 
     @Override
-    public BitSet read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return BitSet.valueOf(this.reverse(reader.readBytes(UnsignedIntEncoder.read(reader)).toByteArray()));
+    public BitSet read(InputStream input) throws IOException {
+        final int length = UnsignedIntEncoder.read(input);
+        final byte[] bytes = this.readExactlyNBytes(input, length);
+        return BitSet.valueOf(this.reverse(bytes));
     }
 
     @Override
-    public void write(ByteData.Writer writer, BitSet bitSet) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, BitSet bitSet) throws IOException {
         Preconditions.checkArgument(bitSet != null);
         final byte[] bytes = bitSet.toByteArray();
-        UnsignedIntEncoder.write(writer, bytes.length);
-        writer.write(this.reverse(bytes));
+        UnsignedIntEncoder.write(output, bytes.length);
+        output.write(this.reverse(bytes));
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(UnsignedIntEncoder.read(reader));
+    public void skip(InputStream input) throws IOException {
+        input.skipNBytes(UnsignedIntEncoder.read(input));
     }
 
     @Override

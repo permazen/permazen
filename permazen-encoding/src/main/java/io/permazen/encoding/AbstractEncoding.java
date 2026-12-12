@@ -10,6 +10,9 @@ import com.google.common.reflect.TypeToken;
 
 import io.permazen.util.ByteData;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -90,6 +93,16 @@ public abstract class AbstractEncoding<T> implements Encoding<T>, Serializable {
         if (value == null)
             throw new IllegalArgumentException(String.format("null %s", name));
         return value;
+    }
+
+// Subclass helpers
+
+    byte[] readExactlyNBytes(InputStream input, int numBytes) throws IOException {
+        Preconditions.checkArgument(input != null, "null input");
+        final byte[] bytes = input.readNBytes(numBytes);
+        if (bytes.length != numBytes)
+            throw new EOFException();
+        return bytes;
     }
 
 // Public methods

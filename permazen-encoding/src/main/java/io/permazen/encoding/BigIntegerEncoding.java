@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.math.BigInteger;
 import java.util.OptionalInt;
 
@@ -51,47 +53,45 @@ public class BigIntegerEncoding extends AbstractEncoding<BigInteger> {
     }
 
     @Override
-    public BigInteger read(ByteData.Reader reader) {
-        final int numBytes = this.readSignedNumBytes(reader);
-        if (numBytes == 0)
+    public BigInteger read(InputStream input) throws IOException {
+        final int sigLen = this.readSigLen(input);
+        if (sigLen == 0)
             return BigInteger.ZERO;
-        return new BigInteger(reader.readBytes(numBytes < 0 ? -numBytes : numBytes).toByteArray());
+        final byte[] bytes = this.readExactlyNBytes(input, Math.abs(sigLen));
+        if (((bytes[0] & 0x80) != 0) != (sigLen < 0))
+            throw new IllegalArgumentException("invalid encoded BigInteger");
+        return new BigInteger(bytes);
     }
 
     @Override
-    public void write(ByteData.Writer writer, BigInteger value) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, BigInteger value) throws IOException {
         Preconditions.checkArgument(value != null);
-        if (value.signum() == 0) {
-            LongEncoder.write(writer, 0);
+        final int signum = value.signum();
+        if (signum == 0) {
+            LongEncoder.write(output, 0);
             return;
         }
         final byte[] bytes = value.toByteArray();
         assert bytes.length <= MAX_NUM_BYTES;
-        assert ((bytes[0] & 0x80) != 0) == (value.signum() < 0);
-        LongEncoder.write(writer, value.signum() < 0 ? -bytes.length : bytes.length);
-        writer.write(bytes);
+        assert ((bytes[0] & 0x80) != 0) == (signum == -1);
+        final int sigLen = signum < 0 ? -bytes.length : bytes.length;
+        LongEncoder.write(output, sigLen);
+        output.write(bytes);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        final int numBytes = this.readSignedNumBytes(reader);
-        if (numBytes > 0)
-            reader.advance(numBytes);
-        else if (numBytes < 0)
-            reader.advance(-numBytes);
+    public void skip(InputStream input) throws IOException {
+        final int sigLen = this.readSigLen(input);
+        if (sigLen == 0)
+            return;
+        input.skipNBytes(Math.abs(sigLen));
     }
 
-    // Read flag value (number of bytes * signum) and validate the sign bit on the first (high-order) byte is consistent with it
-    private int readSignedNumBytes(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        final long flag = LongEncoder.read(reader);
-        Preconditions.checkArgument(flag >= -MAX_NUM_BYTES && flag <= MAX_NUM_BYTES, "invalid BigInteger flag byte");
-        if (flag != 0) {
-            final int firstByte = reader.peek();
-            Preconditions.checkArgument(((firstByte & 0x80) != 0) == (flag < 0), "invalid encoded BigInteger");
-        }
-        return (int)flag;
+    // Read initial "siglen" value, which equals the length of the byte[] array * signum
+    private int readSigLen(InputStream input) throws IOException {
+        final long sigLen = LongEncoder.read(input);
+        Preconditions.checkArgument(Math.abs(sigLen) <= MAX_NUM_BYTES, "invalid BigInteger sigLen byte");
+        return (int)sigLen;
     }
 
     @Override

@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Date;
 import java.util.OptionalInt;
 
@@ -32,22 +34,19 @@ public class DateEncoding extends AbstractEncoding<Date> {
 // Encoding
 
     @Override
-    public Date read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return new Date(LongEncoder.read(reader));
+    public Date read(InputStream input) throws IOException {
+        return new Date(LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, Date date) {
+    public void write(OutputStream output, Date date) throws IOException {
         Preconditions.checkArgument(date != null, "null date");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, date.getTime());
+        LongEncoder.write(output, date.getTime());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
     }
 
     @Override

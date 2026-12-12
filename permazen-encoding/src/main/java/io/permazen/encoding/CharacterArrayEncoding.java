@@ -5,12 +5,12 @@
 
 package io.permazen.encoding;
 
-import com.google.common.base.Preconditions;
 import com.google.common.primitives.Chars;
 import com.google.common.reflect.TypeToken;
 
-import io.permazen.util.ByteData;
-
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 
 /**
@@ -34,21 +34,18 @@ public class CharacterArrayEncoding extends ArrayEncoding<char[], Character> {
     }
 
     @Override
-    public char[] read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return this.stringType.read(reader).toCharArray();
+    public char[] read(InputStream input) throws IOException {
+        return this.stringType.read(input).toCharArray();
     }
 
     @Override
-    public void write(ByteData.Writer writer, char[] array) {
-        Preconditions.checkArgument(writer != null);
-        this.stringType.write(writer, new String(array));
+    public void write(OutputStream output, char[] array) throws IOException {
+        this.stringType.write(output, new String(array));
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        this.stringType.skip(reader);
+    public void skip(InputStream input) throws IOException {
+        this.stringType.skip(input);
     }
 
     @Override

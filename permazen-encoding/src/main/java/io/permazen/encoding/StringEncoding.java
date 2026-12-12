@@ -7,9 +7,12 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.UnsignedIntEncoder;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.string.StringEncoder;
@@ -39,16 +42,18 @@ public class StringEncoding extends AbstractEncoding<String> {
     }
 
     @Override
-    public String read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public String read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
         final StringBuilder buf = new StringBuilder();
         while (true) {
-            int ch = UnsignedIntEncoder.read(reader);
+            int ch = UnsignedIntEncoder.read(input);
             switch (ch) {
             case END:
                 return buf.toString();
             case ESCAPE:
-                final int ch2 = reader.readByte();
+                final int ch2 = input.read();
+                if (ch2 == -1)
+                    throw new EOFException();
                 if ((ch2 & ~1) != 0)
                     throw new IllegalArgumentException(String.format("invalid string escape sequence 0x%02x 0x%02x", ch, ch2));
                 ch = ch2;
@@ -63,41 +68,44 @@ public class StringEncoding extends AbstractEncoding<String> {
     }
 
     @Override
-    public void write(ByteData.Writer writer, String value) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, String value) throws IOException {
+        Preconditions.checkArgument(output != null);
         final int max = value.length();
         for (int i = 0; i < max; i++) {
             final int ch = value.charAt(i);
             switch (ch) {
             case END:
             case ESCAPE:
-                writer.write(ESCAPE);
-                writer.write(ch);
+                output.write(ESCAPE);
+                output.write(ch);
                 break;
             default:
-                UnsignedIntEncoder.write(writer, ch);
+                UnsignedIntEncoder.write(output, ch);
                 break;
             }
         }
-        writer.write(END);
+        output.write(END);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        int value = reader.readByte();
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
         while (true) {
+            final int numToSkip;
+            final int value = input.read();
             switch (value) {
             case END:
                 return;
             case ESCAPE:
-                reader.advance(1);
+                numToSkip = 1;
                 break;
+            case -1:
+                throw new EOFException();
             default:
-                reader.advance(UnsignedIntEncoder.decodeLength(value) - 1);
+                numToSkip = UnsignedIntEncoder.decodeLength(value) - 1;
                 break;
             }
-            value = reader.readByte();
+            input.skipNBytes(numToSkip);
         }
     }
 

@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.LocalTime;
 import java.util.OptionalInt;
 
@@ -34,22 +36,19 @@ public class LocalTimeEncoding extends AbstractEncoding<LocalTime> {
 // Encoding
 
     @Override
-    public LocalTime read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return LocalTime.ofNanoOfDay(LongEncoder.read(reader));
+    public LocalTime read(InputStream input) throws IOException {
+        return LocalTime.ofNanoOfDay(LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, LocalTime localTime) {
+    public void write(OutputStream output, LocalTime localTime) throws IOException {
         Preconditions.checkArgument(localTime != null, "null localTime");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, localTime.toNanoOfDay());
+        LongEncoder.write(output, localTime.toNanoOfDay());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
     }
 
     @Override

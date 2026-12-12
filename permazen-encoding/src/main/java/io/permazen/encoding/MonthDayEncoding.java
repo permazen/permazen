@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.UnsignedIntEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.MonthDay;
 import java.util.OptionalInt;
 
@@ -34,25 +36,22 @@ public class MonthDayEncoding extends AbstractEncoding<MonthDay> {
 // Encoding
 
     @Override
-    public MonthDay read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        final int value = UnsignedIntEncoder.read(reader);
+    public MonthDay read(InputStream input) throws IOException {
+        final int value = UnsignedIntEncoder.read(input);
         return MonthDay.of((value >> 5) + 1, (value & 0x1f) + 1);
     }
 
     @Override
-    public void write(ByteData.Writer writer, MonthDay monthDay) {
+    public void write(OutputStream output, MonthDay monthDay) throws IOException {
         Preconditions.checkArgument(monthDay != null, "null monthDay");
-        Preconditions.checkArgument(writer != null);
         final int month = monthDay.getMonthValue();
         final int day = monthDay.getDayOfMonth();
-        UnsignedIntEncoder.write(writer, ((month - 1) << 5) | (day - 1));
+        UnsignedIntEncoder.write(output, ((month - 1) << 5) | (day - 1));
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(UnsignedIntEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        UnsignedIntEncoder.skip(input);
     }
 
     @Override

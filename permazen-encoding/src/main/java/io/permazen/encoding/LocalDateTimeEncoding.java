@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -36,25 +38,22 @@ public class LocalDateTimeEncoding extends AbstractEncoding<LocalDateTime> {
 // Encoding
 
     @Override
-    public LocalDateTime read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return LocalDateTime.ofEpochSecond(LongEncoder.read(reader), (int)LongEncoder.read(reader), ZoneOffset.UTC);
+    public LocalDateTime read(InputStream input) throws IOException {
+        return LocalDateTime.ofEpochSecond(LongEncoder.read(input), (int)LongEncoder.read(input), ZoneOffset.UTC);
     }
 
     @Override
-    public void write(ByteData.Writer writer, LocalDateTime localDateTime) {
+    public void write(OutputStream output, LocalDateTime localDateTime) throws IOException {
         Preconditions.checkArgument(localDateTime != null, "null localDateTime");
-        Preconditions.checkArgument(writer != null);
         final Instant instant = localDateTime.toInstant(ZoneOffset.UTC);
-        LongEncoder.write(writer, instant.getEpochSecond());
-        LongEncoder.write(writer, instant.getNano());
+        LongEncoder.write(output, instant.getEpochSecond());
+        LongEncoder.write(output, instant.getNano());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
+        LongEncoder.skip(input);
     }
 
     @Override

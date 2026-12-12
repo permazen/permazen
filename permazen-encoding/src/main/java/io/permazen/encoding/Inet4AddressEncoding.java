@@ -5,8 +5,9 @@
 
 package io.permazen.encoding;
 
-import io.permazen.util.ByteData;
-
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.Inet4Address;
 import java.util.OptionalInt;
 
@@ -32,8 +33,18 @@ public class Inet4AddressEncoding extends AbstractInetAddressEncoding<Inet4Addre
     }
 
     @Override
-    protected int getLength(ByteData.Reader reader) {
-        return LENGTH;
+    public void skip(InputStream input) throws IOException {
+        input.skipNBytes(LENGTH);
+    }
+
+    @Override
+    protected byte[] readAddressBytes(InputStream input) throws IOException {
+        return this.readExactlyNBytes(input, LENGTH);
+    }
+
+    @Override
+    protected void writeAddressBytes(OutputStream output, byte[] bytes) throws IOException {
+        output.write(bytes);
     }
 
     @Override

@@ -14,7 +14,10 @@ import io.permazen.util.ByteData;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -32,7 +35,7 @@ public class FloatArrayEncoding extends Base64ArrayEncoding<float[], Float> {
     private static final long serialVersionUID = 2791855034086017414L;
 
     private static final int NUM_BYTES = 4;
-    private static final ByteData END = ByteData.zeros(NUM_BYTES);
+    private static final byte[] END = new byte[NUM_BYTES];
 
     private final FloatEncoding floatType = new FloatEncoding(null);
 
@@ -42,34 +45,32 @@ public class FloatArrayEncoding extends Base64ArrayEncoding<float[], Float> {
     }
 
     @Override
-    public float[] read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public float[] read(InputStream input) throws IOException {
         final ArrayList<Float> list = new ArrayList<>();
         while (true) {
-            final ByteData next = reader.readBytes(NUM_BYTES);
-            if (next.equals(END))
+            final byte[] next = this.readExactlyNBytes(input, NUM_BYTES);
+            if (Arrays.equals(next, END))
                 break;
-            list.add(this.floatType.read(next.newReader()));
+            list.add(this.floatType.read(ByteData.of(next).newReader()));
         }
         return this.createArray(list);
     }
 
     @Override
-    public void write(ByteData.Writer writer, float[] array) {
+    public void write(OutputStream output, float[] array) throws IOException {
         Preconditions.checkArgument(array != null, "null array");
-        Preconditions.checkArgument(writer != null);
+        Preconditions.checkArgument(output != null);
         final int length = this.getArrayLength(array);
         for (int i = 0; i < length; i++)
-            this.floatType.write(writer, array[i]);
-        writer.write(END);
+            this.floatType.write(output, array[i]);
+        output.write(END);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public void skip(InputStream input) throws IOException {
         while (true) {
-            final ByteData next = reader.readBytes(NUM_BYTES);
-            if (next.equals(END))
+            final byte[] next = this.readExactlyNBytes(input, NUM_BYTES);
+            if (Arrays.equals(next, END))
                 break;
         }
     }

@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.LocalDate;
 import java.util.OptionalInt;
 
@@ -33,22 +35,19 @@ public class LocalDateEncoding extends AbstractEncoding<LocalDate> {
 // Encoding
 
     @Override
-    public LocalDate read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return LocalDate.ofEpochDay(LongEncoder.read(reader));
+    public LocalDate read(InputStream input) throws IOException {
+        return LocalDate.ofEpochDay(LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, LocalDate localDate) {
+    public void write(OutputStream output, LocalDate localDate) throws IOException {
         Preconditions.checkArgument(localDate != null, "null localDate");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, localDate.toEpochDay());
+        LongEncoder.write(output, localDate.toEpochDay());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
     }
 
     @Override

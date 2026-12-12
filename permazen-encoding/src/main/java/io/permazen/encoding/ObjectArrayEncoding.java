@@ -9,8 +9,10 @@ import com.google.common.base.Preconditions;
 import com.google.common.reflect.TypeParameter;
 import com.google.common.reflect.TypeToken;
 
-import io.permazen.util.ByteData;
-
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,45 +51,55 @@ public class ObjectArrayEncoding<E> extends ArrayEncoding<E[], E> {
     }
 
     @Override
-    public E[] read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public E[] read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        if (!input.markSupported())
+            throw new IOException("mark/reset not supported");
         final ArrayList<E> list = new ArrayList<>();
         while (true) {
-            final int first = reader.readByte();
+            input.mark(1);
+            final int first = input.read();
+            if (first == -1)
+                throw new EOFException();
             if (first == END)
                 break;
             if (this.inlineValue)
-                reader.unread();
+                input.reset();
             else if (first != VALUE)
                 throw new IllegalArgumentException(String.format("invalid encoding of %s", this));
-            list.add(this.elementEncoding.read(reader));
+            list.add(this.elementEncoding.read(input));
         }
         return this.createArray(list);
     }
 
     @Override
-    public void write(ByteData.Writer writer, E[] array) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, E[] array) throws IOException {
+        Preconditions.checkArgument(output != null);
         for (E obj : array) {
             if (!this.inlineValue)
-                writer.write(VALUE);
-            this.elementEncoding.write(writer, obj);
+                output.write(VALUE);
+            this.elementEncoding.write(output, obj);
         }
-        writer.write(END);
+        output.write(END);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        if (!input.markSupported())
+            throw new IOException("mark/reset not supported");
         while (true) {
-            final int first = reader.readByte();
+            input.mark(1);
+            final int first = input.read();
+            if (first == -1)
+                throw new EOFException();
             if (first == END)
                 break;
             if (this.inlineValue)
-                reader.unread();
+                input.reset();
             else if (first != VALUE)
                 throw new IllegalArgumentException(String.format("invalid encoding of %s", this));
-            this.elementEncoding.skip(reader);
+            this.elementEncoding.skip(input);
         }
     }
 

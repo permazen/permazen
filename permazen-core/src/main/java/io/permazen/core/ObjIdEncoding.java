@@ -9,7 +9,11 @@ import com.google.common.base.Preconditions;
 
 import io.permazen.encoding.AbstractEncoding;
 import io.permazen.util.ByteData;
+import io.permazen.util.ByteUtil;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 /**
@@ -37,14 +41,32 @@ public class ObjIdEncoding extends AbstractEncoding<ObjId> {
 // Encoding
 
     @Override
+    public ObjId read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        return new ObjId(ByteUtil.readLong(input));
+    }
+
+    @Override
     public ObjId read(ByteData.Reader reader) {
         return new ObjId(reader);
+    }
+
+    @Override
+    public void write(OutputStream output, ObjId id) throws IOException {
+        Preconditions.checkArgument(output != null);
+        id.getBytes().writeTo(output);
     }
 
     @Override
     public void write(ByteData.Writer writer, ObjId id) {
         Preconditions.checkArgument(writer != null);
         writer.write(id.getBytes());
+    }
+
+    @Override
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        input.skipNBytes(ObjId.NUM_BYTES);
     }
 
     @Override

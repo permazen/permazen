@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.YearMonth;
 import java.util.OptionalInt;
 
@@ -34,24 +36,21 @@ public class YearMonthEncoding extends AbstractEncoding<YearMonth> {
 // Encoding
 
     @Override
-    public YearMonth read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return YearMonth.of((int)LongEncoder.read(reader), (int)LongEncoder.read(reader));
+    public YearMonth read(InputStream input) throws IOException {
+        return YearMonth.of((int)LongEncoder.read(input), (int)LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, YearMonth yearMonth) {
+    public void write(OutputStream output, YearMonth yearMonth) throws IOException {
         Preconditions.checkArgument(yearMonth != null, "null yearMonth");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, yearMonth.getYear());
-        LongEncoder.write(writer, yearMonth.getMonthValue());
+        LongEncoder.write(output, yearMonth.getYear());
+        LongEncoder.write(output, yearMonth.getMonthValue());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
+        LongEncoder.skip(input);
     }
 
     @Override

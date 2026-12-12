@@ -8,9 +8,12 @@ package io.permazen.encoding;
 import com.google.common.base.Preconditions;
 import com.google.common.reflect.TypeToken;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 
 /**
@@ -38,40 +41,55 @@ public abstract class IntegralArrayEncoding<T, E extends Number> extends Base64A
     }
 
     @Override
-    public T read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public T read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
         final ArrayList<E> list = new ArrayList<>();
+        if (!input.markSupported())
+            throw new IOException("mark/reset not supported");
+        final IntegralEncoding<E> elementEncoding = this.getIntegralEncoding();
+    loop:
         while (true) {
-            final int first = reader.peek();
-            if (first == END) {
-                reader.advance(1);
+            input.mark(1);
+            switch (input.read()) {
+            case END:
+                break loop;
+            case -1:
+                throw new EOFException();
+            default:
+                input.reset();
+                list.add(elementEncoding.downCast(LongEncoder.read(input)));
                 break;
             }
-            list.add(this.getIntegralEncoding().downCast(LongEncoder.read(reader)));
         }
         return this.createArray(list);
     }
 
     @Override
-    public void write(ByteData.Writer writer, T array) {
+    public void write(OutputStream output, T array) throws IOException {
         Preconditions.checkArgument(array != null, "null array");
-        Preconditions.checkArgument(writer != null);
+        Preconditions.checkArgument(output != null);
         final int length = this.getArrayLength(array);
+        final IntegralEncoding<E> elementEncoding = this.getIntegralEncoding();
         for (int i = 0; i < length; i++)
-            LongEncoder.write(writer, this.getIntegralEncoding().upCast(this.getArrayElement(array, i)));
-        writer.write(END);
+            LongEncoder.write(output, elementEncoding.upCast(this.getArrayElement(array, i)));
+        output.write(END);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+    loop:
         while (true) {
-            final int first = reader.peek();
-            if (first == END) {
-                reader.advance(1);
+            final int next = input.read();
+            switch (next) {
+            case END:
+                return;
+            case -1:
+                throw new EOFException();
+            default:
+                input.skipNBytes(LongEncoder.decodeLength(next) - 1);
                 break;
             }
-            reader.advance(LongEncoder.decodeLength(first));
         }
     }
 

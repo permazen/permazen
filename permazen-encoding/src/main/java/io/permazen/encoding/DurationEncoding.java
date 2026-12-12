@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.Duration;
 import java.util.OptionalInt;
 
@@ -34,24 +36,21 @@ public class DurationEncoding extends AbstractEncoding<Duration> {
 // Encoding
 
     @Override
-    public Duration read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return Duration.ofSeconds(LongEncoder.read(reader), (int)LongEncoder.read(reader));
+    public Duration read(InputStream input) throws IOException {
+        return Duration.ofSeconds(LongEncoder.read(input), (int)LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, Duration duration) {
+    public void write(OutputStream output, Duration duration) throws IOException {
         Preconditions.checkArgument(duration != null, "null duration");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, duration.getSeconds());
-        LongEncoder.write(writer, duration.getNano());
+        LongEncoder.write(output, duration.getSeconds());
+        LongEncoder.write(output, duration.getNano());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
+        LongEncoder.skip(input);
     }
 
     @Override

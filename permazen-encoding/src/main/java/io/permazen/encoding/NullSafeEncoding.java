@@ -7,8 +7,10 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
-
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 /**
@@ -70,20 +72,29 @@ public class NullSafeEncoding<T> extends AbstractEncoding<T> {
 // Encoding
 
     @Override
-    public T read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public T read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
         if (this.inline) {
-            if (reader.peek() == NULL_SENTINEL) {
-                reader.advance(1);
+            if (!input.markSupported())
+                throw new IOException("mark/reset not supported");
+            input.mark(1);
+            switch (input.read()) {
+            case NULL_SENTINEL:
                 return null;
+            case -1:
+                throw new EOFException();
+            default:
+                input.reset();
+                return this.inner.read(input);
             }
-            return this.inner.read(reader);
         } else {
-            switch (reader.readByte()) {
+            switch (input.read()) {
             case NULL_SENTINEL:
                 return null;
             case NOT_NULL_SENTINEL:
-                return this.inner.read(reader);
+                return this.inner.read(input);
+            case -1:
+                throw new EOFException();
             default:
                 throw new IllegalArgumentException(String.format("invalid encoding of %s", this));
             }
@@ -91,38 +102,43 @@ public class NullSafeEncoding<T> extends AbstractEncoding<T> {
     }
 
     @Override
-    public void write(ByteData.Writer writer, T value) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, T value) throws IOException {
+        Preconditions.checkArgument(output != null);
         if (value == null) {
-            writer.write(NULL_SENTINEL);
+            output.write(NULL_SENTINEL);
             return;
         }
         if (!this.inline)
-            writer.write(NOT_NULL_SENTINEL);
-        this.inner.write(writer, value);
+            output.write(NOT_NULL_SENTINEL);
+        this.inner.write(output, value);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
         if (this.inline) {
-            final int prefix = reader.peek();
-            switch (prefix) {
+            if (!input.markSupported())
+                throw new IOException("mark/reset not supported");
+            input.mark(1);
+            switch (input.read()) {
             case NULL_SENTINEL:
-                reader.advance(1);
-                break;
+                return;
+            case -1:
+                throw new EOFException();
             default:
-                this.inner.skip(reader);
+                input.reset();
+                this.inner.skip(input);
                 break;
             }
         } else {
-            final int prefix = reader.readByte();
-            switch (prefix) {
+            switch (input.read()) {
             case NULL_SENTINEL:
-                break;
+                return;
             case NOT_NULL_SENTINEL:
-                this.inner.skip(reader);
-                break;
+                this.inner.skip(input);
+                return;
+            case -1:
+                throw new EOFException();
             default:
                 throw new IllegalArgumentException(String.format("invalid encoding of %s", this));
             }

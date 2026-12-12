@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.ByteUtil;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.java.Primitive;
@@ -30,25 +32,25 @@ public class FloatEncoding extends NumberEncoding<Float> {
     }
 
     @Override
-    public Float read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        int bits = ByteUtil.readInt(reader);
+    public Float read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        int bits = ByteUtil.readInt(input);
         bits ^= (bits & SIGN_BIT) == 0 ? NEG_XOR : POS_XOR;
         return Float.intBitsToFloat(bits);
     }
 
     @Override
-    public void write(ByteData.Writer writer, Float value) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, Float value) throws IOException {
+        Preconditions.checkArgument(output != null);
         int bits = Float.floatToIntBits(value);
         bits ^= (bits & SIGN_BIT) != 0 ? NEG_XOR : POS_XOR;
-        ByteUtil.writeInt(writer, bits);
+        ByteUtil.writeInt(output, bits);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(4);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        input.skipNBytes(4);
     }
 
     @Override

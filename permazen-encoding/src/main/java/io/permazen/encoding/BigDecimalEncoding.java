@@ -7,10 +7,13 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 import io.permazen.util.UnsignedIntEncoder;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
@@ -60,38 +63,42 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
     }
 
     @Override
-    public BigDecimal read(ByteData.Reader reader) {
+    public BigDecimal read(InputStream input) throws IOException {
 
         // Read sign byte
-        Preconditions.checkArgument(reader != null);
+        Preconditions.checkArgument(input != null);
         final boolean negative;
-        switch (reader.readByte()) {
+        switch (input.read()) {
         case FLAG_ZERO:
-            return new BigDecimal(BigInteger.ZERO, UnsignedIntEncoder.read(reader));
+            return new BigDecimal(BigInteger.ZERO, UnsignedIntEncoder.read(input));
         case FLAG_NEGATIVE:
             negative = true;
             break;
         case FLAG_POSITIVE:
             negative = false;
             break;
+        case -1:
+            throw new EOFException();
         default:
             throw new IllegalArgumentException("invalid encoded BigDecimal");
         }
 
         // Read exponent
-        long exponent = LongEncoder.read(reader);
+        long exponent = LongEncoder.read(input);
         if (negative)
             exponent = -exponent;
         Preconditions.checkArgument(exponent >= -Integer.MAX_VALUE && exponent <= Integer.MAX_VALUE, "invalid encoded BigDecimal");
 
         // Read BigInteger digits
         final StringBuilder digits = new StringBuilder();
+        final int flip = negative ? 0xff : 0x00;
       digitsLoop:
         while (true) {
-            int value = reader.readByte();
+            int value = input.read();
+            if (value == -1)
+                throw new EOFException();
             assert (value & ~0xff) == 0;
-            if (negative)
-                value = value ^ 0xff;
+            value ^= flip;
             for (int nibble : new int[] { value >> 4, value & 0x0f }) {
                 if (nibble-- == 0)
                     break digitsLoop;
@@ -108,16 +115,16 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
     }
 
     @Override
-    public void write(ByteData.Writer writer, BigDecimal value) {
+    public void write(OutputStream output, BigDecimal value) throws IOException {
 
         // Sanity check
-        Preconditions.checkArgument(writer != null);
+        Preconditions.checkArgument(output != null);
         Preconditions.checkArgument(value != null);
 
         // Handle zero
         if (value.signum() == 0) {
-            writer.write(FLAG_ZERO);
-            UnsignedIntEncoder.write(writer, value.scale());
+            output.write(FLAG_ZERO);
+            UnsignedIntEncoder.write(output, value.scale());
             return;
         }
 
@@ -136,40 +143,54 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
         exponent = digits.length() - 1 - value.scale();
 
         // Write sign byte
-        writer.write(negative ? FLAG_NEGATIVE : FLAG_POSITIVE);
+        output.write(negative ? FLAG_NEGATIVE : FLAG_POSITIVE);
 
         // Write exponent
-        LongEncoder.write(writer, negative ? -exponent : exponent);
+        LongEncoder.write(output, negative ? -exponent : exponent);
 
         // Write digits
+        final int flip = negative ? 0xff : 0x00;
         int nextByte = 0;
         for (int i = 0; i < digits.length(); i++) {
             final int digit = Character.digit(digits.charAt(i), 10);
             assert digit >= 0 && digit < 10;
             nextByte = (nextByte << 4) | (digit + 1);
             if ((i & 1) == 1)
-                writer.write(negative ? ~nextByte : nextByte);
+                output.write(nextByte ^ flip);
         }
         if ((digits.length() & 1) == 1)
             nextByte <<= 4;
         else
             nextByte = 0;
-        writer.write(negative ? ~nextByte : nextByte);
+        output.write(nextByte ^ flip);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        final int flag = reader.readByte();
-        if (flag == FLAG_ZERO) {
-            UnsignedIntEncoder.skip(reader);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        final int signByte = input.read();
+        final int flip;
+        switch (signByte) {
+        case FLAG_ZERO:
+            UnsignedIntEncoder.skip(input);
             return;
+        case FLAG_POSITIVE:
+            flip = 0x00;
+            break;
+        case FLAG_NEGATIVE:
+            flip = 0xff;
+            break;
+        case -1:
+            throw new EOFException();
+        default:
+            throw new IllegalArgumentException("invalid encoded BigDecimal");
         }
-        LongEncoder.skip(reader);
+        LongEncoder.skip(input);
         while (true) {
-            int value = reader.readByte();
-            if (flag == FLAG_NEGATIVE)
-                value = ~value;
-            if ((value & 0x0f) == 0)
+            int value = input.read();
+            if (value == -1)
+                throw new EOFException();
+            if (((value ^ flip) & 0x0f) == 0)
                 break;
         }
     }

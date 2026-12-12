@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
 import io.permazen.util.LongEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.time.Instant;
 import java.util.OptionalInt;
 
@@ -34,24 +36,20 @@ public class InstantEncoding extends AbstractEncoding<Instant> {
 // Encoding
 
     @Override
-    public Instant read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        return Instant.ofEpochSecond(LongEncoder.read(reader), (int)LongEncoder.read(reader));
+    public Instant read(InputStream input) throws IOException {
+        return Instant.ofEpochSecond(LongEncoder.read(input), (int)LongEncoder.read(input));
     }
 
     @Override
-    public void write(ByteData.Writer writer, Instant instant) {
-        Preconditions.checkArgument(instant != null, "null instant");
-        Preconditions.checkArgument(writer != null);
-        LongEncoder.write(writer, instant.getEpochSecond());
-        LongEncoder.write(writer, instant.getNano());
+    public void write(OutputStream output, Instant instant) throws IOException {
+        LongEncoder.write(output, instant.getEpochSecond());
+        LongEncoder.write(output, instant.getNano());
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
-        reader.advance(LongEncoder.decodeLength(reader.peek()));
+    public void skip(InputStream input) throws IOException {
+        LongEncoder.skip(input);
+        LongEncoder.skip(input);
     }
 
     @Override

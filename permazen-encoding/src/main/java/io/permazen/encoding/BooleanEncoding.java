@@ -7,8 +7,10 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
-import io.permazen.util.ByteData;
-
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.OptionalInt;
 
 import org.dellroad.stuff.java.Primitive;
@@ -25,30 +27,32 @@ public class BooleanEncoding extends PrimitiveEncoding<Boolean> {
     }
 
     @Override
-    public Boolean read(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        final int value = reader.readByte();
+    public Boolean read(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        final int value = input.read();
         switch (value) {
         case FALSE_VALUE:
             return Boolean.FALSE;
         case TRUE_VALUE:
             return Boolean.TRUE;
+        case -1:
+            throw new EOFException();
         default:
             throw new IllegalArgumentException(String.format("invalid encoded boolean value 0x%02x", value));
         }
     }
 
     @Override
-    public void write(ByteData.Writer writer, Boolean value) {
-        Preconditions.checkArgument(writer != null);
+    public void write(OutputStream output, Boolean value) throws IOException {
+        Preconditions.checkArgument(output != null);
         Preconditions.checkArgument(value != null, "null value");
-        writer.write(value ? TRUE_VALUE : FALSE_VALUE);
+        output.write(value ? TRUE_VALUE : FALSE_VALUE);
     }
 
     @Override
-    public void skip(ByteData.Reader reader) {
-        Preconditions.checkArgument(reader != null);
-        reader.advance(1);
+    public void skip(InputStream input) throws IOException {
+        Preconditions.checkArgument(input != null);
+        input.skipNBytes(1);
     }
 
     @Override
