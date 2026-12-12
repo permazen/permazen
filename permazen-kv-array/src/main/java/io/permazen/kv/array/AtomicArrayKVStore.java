@@ -1223,7 +1223,6 @@ public class AtomicArrayKVStore extends AbstractKVStore implements AtomicKVStore
                         }
                         this.log.debug("hot copies completed, proceeding with completion of (trivial) compaction");
                     }
-                    assert this.kvstore != null;
                     assert this.modsFileLength > 0;
 
                     // Discard outstanding mods

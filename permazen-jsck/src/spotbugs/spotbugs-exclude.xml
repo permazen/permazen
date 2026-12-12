@@ -7,4 +7,9 @@
         <Class name="io.permazen.jsck.Jsck"/>
         <Bug pattern="INT_VACUOUS_BIT_OPERATION"/>
     </Match>
+    <Match>
+        <Class name="io.permazen.jsck.JsckInfo"/>
+        <Field name="formatVersion"/>
+        <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
+    </Match>
 </FindBugsFilter>

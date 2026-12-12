@@ -58,12 +58,12 @@ public abstract class AbstractCachingConfig implements CachingConfig {
     }
 
     @Override
-    public double getWaitFactor() {
+    public synchronized double getWaitFactor() {
         return this.waitFactor;
     }
 
     @Override
-    public void setWaitFactor(double waitFactor) {
+    public synchronized void setWaitFactor(double waitFactor) {
         Preconditions.checkArgument(Double.isFinite(waitFactor), "non-finite waitFactor");
         Preconditions.checkArgument(waitFactor >= 0, "waitFactor < 0");
         this.waitFactor = waitFactor;

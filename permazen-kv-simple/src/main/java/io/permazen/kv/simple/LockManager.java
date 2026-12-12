@@ -303,6 +303,7 @@ public class LockManager {
     // Check whether we can lock, and fill the list of mergers and return zero if so. If not, return time remaining.
     // Assumes synchronized already on this.lockObject.
     private long checkLock(Lock lock, List<Lock> mergers) {
+        assert Thread.holdsLock(this.lockObject);
 
         // Get lock's min & max
         final ByteData lockMin = lock.getMin();
@@ -402,11 +403,13 @@ public class LockManager {
         }
 
         public long getTimeRemaining() {
+            assert Thread.holdsLock(LockManager.this.lockObject);
             return this.timeRemaining;
         }
 
         @Override
         public boolean test() {
+            assert Thread.holdsLock(LockManager.this.lockObject);
 
             // Reset state
             this.mergers.clear();

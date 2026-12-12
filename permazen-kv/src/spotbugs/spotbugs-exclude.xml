@@ -1,7 +1,7 @@
 <FindBugsFilter>
     <Match>
         <Class name="~.*"/>
-        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,CT_CONSTRUCTOR_THROW"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,CT_CONSTRUCTOR_THROW,USO_UNSAFE_OBJECT_SYNCHRONIZATION,USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION"/>
     </Match>
     <Match>
         <Class name="io.permazen.kv.mvcc.MutableView$RangeIterator"/>
@@ -12,5 +12,10 @@
         <Class name="io.permazen.kv.util.MemoryKVStore"/>
         <Field name="map"/>
         <Bug pattern="SE_BAD_FIELD"/>
+    </Match>
+    <Match>
+        <Class name="io.permazen.kv.mvcc.SnapshotKVTransaction"/>
+        <Field name="commitVersion"/>
+        <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE"/>
     </Match>
 </FindBugsFilter>

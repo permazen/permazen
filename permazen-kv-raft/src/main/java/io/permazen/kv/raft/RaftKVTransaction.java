@@ -199,6 +199,7 @@ public class RaftKVTransaction implements KVTransaction {
      */
     RaftKVTransaction(RaftKVDatabase raft, Consistency consistency,
       long baseTerm, long baseIndex, CloseableKVStore snapshot, MutableView view) {
+        assert Thread.holdsLock(raft);
         this.raft = raft;
         this.consistency = consistency;
         this.baseTerm = baseTerm;

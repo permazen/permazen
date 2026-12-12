@@ -47,7 +47,7 @@ public class PermazenJShellShellSession extends JShellShellSession implements Ha
     private File startupFile;
 
     private ClassLoader previousContextLoader;
-    private boolean extended;
+    private volatile boolean extended;
 
 // Constructor
 

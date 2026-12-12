@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -54,7 +55,7 @@ public class SQLKVTransaction extends ForwardingKVStore implements KVTransaction
     protected final SQLKVDatabase database;
     protected final Connection connection;
 
-    private long timeout;
+    private volatile long timeout;
     private boolean readOnly;
     private KVStore view;
     private volatile boolean mutated;
@@ -295,7 +296,9 @@ public class SQLKVTransaction extends ForwardingKVStore implements KVTransaction
      * @return key/value transaction exception
      */
     protected KVTransactionException handleException(SQLException e) {
-        this.stale = true;
+        synchronized (this) {
+            this.stale = true;
+        }
         try {
             this.connection.rollback();
         } catch (SQLException e2) {
@@ -614,24 +617,23 @@ public class SQLKVTransaction extends ForwardingKVStore implements KVTransaction
                 } else {
                     return new CloseableIterator<KVPair>() {
 
-                        private boolean gotten;
+                        private AtomicBoolean gotten = new AtomicBoolean();
 
                         @Override
                         public boolean hasNext() {
-                            return !this.gotten;
+                            return !this.gotten.get();
                         }
 
                         @Override
                         public KVPair next() {
-                            if (this.gotten)
+                            if (!this.gotten.compareAndSet(false, true))
                                 throw new NoSuchElementException();
-                            this.gotten = true;
                             return new KVPair(minKey, value);
                         }
 
                         @Override
                         public void remove() {
-                            if (!this.gotten)
+                            if (!this.gotten.get())
                                 throw new NoSuchElementException();
                             SQLView.this.remove(minKey);
                         }
