@@ -3032,7 +3032,7 @@ _No verified issues found._
 
 _28 finding(s): 13 High, 12 Medium, 3 Low_
 
-#### 1. [High] AbstractIterationSet.isEmpty() leaks CloseableIterator without closing it
+#### 1. [High] AbstractIterationSet.isEmpty() leaks CloseableIterator without closing it ✅
 
 - **Severity:** High
 - **Category:** Resource Leak

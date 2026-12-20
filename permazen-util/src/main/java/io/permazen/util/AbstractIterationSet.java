@@ -108,7 +108,9 @@ public abstract class AbstractIterationSet<E> extends AbstractSet<E> {
      */
     @Override
     public boolean isEmpty() {
-        return !this.iterator().hasNext();
+        try (CloseableIterator<E> i = this.iterator()) {
+            return !i.hasNext();
+        }
     }
 
     /**
