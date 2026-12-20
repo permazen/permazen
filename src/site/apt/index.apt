@@ -96,8 +96,7 @@ Permazen Maven Artifacts
 *-----------------------------------------------------------*--------------+
 | {{{./permazen-main/index.html}<<<permazen-main>>>}}     | This is the main artifact and the only one that is strictly required (it will pull in some of the others below as dependencies).
 *-----------------------------------------------------------*--------------+
-| {{{./permazen-coreapi/index.html}<<<permazen-coreapi>>>}} | Core API classes
-*-----------------------------------------------------------*--------------+
+| {{{./permazen-core/index.html}<<<permazen-core>>>}} | Core API classes
 *-----------------------------------------------------------*--------------+
 | {{{./permazen-kv/index.html}<<<permazen-kv>>>}}         | Key/value store API
 *-----------------------------------------------------------*--------------+
@@ -105,15 +104,17 @@ Permazen Maven Artifacts
 *-----------------------------------------------------------*--------------+
 | {{{./permazen-spring/index.html}<<<permazen-spring>>>}} | Spring-related functionalty, including a Permazen <<<PlatformTransactionManager>>> implementation.
 *-----------------------------------------------------------*--------------+
-| {{{./permazen-parse/index.html}<<<permazen-parse>>>}}   | Java expression parsing code (used by the CLI)
+| {{{./permazen-encoding/index.html}<<<permazen-encoding>>>}}   | How simple Java values are encoded into self-delimiting binary strings
+*-----------------------------------------------------------*--------------+
+| {{{./permazen-jsck/index.html}<<<permazen-jsck>>>}}   | Permazen database consistency checker
+*-----------------------------------------------------------*--------------+
+| {{{./permazen-util/index.html}<<<permazen-util>>>}}   | Miscellaneous utility classes
 *-----------------------------------------------------------*--------------+
 | {{{./permazen-vaadin/index.html}<<<permazen-vaadin>>>}} | Vaadin-related functionalty
 *-----------------------------------------------------------*--------------+
 | {{{./permazen-cli/index.html}<<<permazen-cli>>>}}       | Command line interface (CLI) classes
 *-----------------------------------------------------------*--------------+
 | {{{./permazen-cliapp/index.html}<<<permazen-cliapp>>>}} | Command line interface (CLI) application main class
-*-----------------------------------------------------------*--------------+
-| {{{./permazen-guiapp/index.html}<<<permazen-guiapp>>>}} | Graphical user interface (GUI) application main class
 *-----------------------------------------------------------*--------------+
 
 For More Information
