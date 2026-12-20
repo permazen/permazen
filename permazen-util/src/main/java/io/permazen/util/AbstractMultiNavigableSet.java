@@ -99,7 +99,7 @@ abstract class AbstractMultiNavigableSet<E> extends AbstractNavigableSet<E> {
     protected final NavigableSet<E> createSubSet(boolean reverse, Bounds<E> newBounds) {
 
         // Apply bounds to all sets
-        final Comparator<? super E> nonNullComparator = NavigableSets.getComparator(this.comparator(), false);
+        final Comparator<? super E> nonNullComparator = this.getComparator(reverse);
         final ArrayList<NavigableSet<E>> newList = new ArrayList<>(this.list.size());
         for (NavigableSet<E> set : this.list) {
 
@@ -115,15 +115,15 @@ abstract class AbstractMultiNavigableSet<E> extends AbstractNavigableSet<E> {
 
                     // Bound is out of range; it must be either too low or too high
                     if (set.isEmpty())
-                        set = new EmptyNavigableSet<>(this.comparator());
+                        set = new EmptyNavigableSet<>(nonNullComparator);
                     else {
                         final int diff = nonNullComparator.compare(newBounds.getLowerBound(), set.last());
                         if (diff > 0)
-                            set = new EmptyNavigableSet<>(this.comparator());
+                            set = new EmptyNavigableSet<>(nonNullComparator);
                         else if (diff == 0) {
                             if (newBounds.getLowerBoundType().isInclusive())
                                 throw e;                            // this indicates faulty logic in the underlying set
-                            set = new EmptyNavigableSet<>(this.comparator());
+                            set = new EmptyNavigableSet<>(nonNullComparator);
                         }
                     }
                 }
@@ -137,15 +137,15 @@ abstract class AbstractMultiNavigableSet<E> extends AbstractNavigableSet<E> {
 
                     // Bound is out of range; it must be either too low or too high
                     if (set.isEmpty())
-                        set = new EmptyNavigableSet<>(this.comparator());
+                        set = new EmptyNavigableSet<>(nonNullComparator);
                     else {
                         final int diff = nonNullComparator.compare(newBounds.getUpperBound(), set.first());
                         if (diff < 0)
-                            set = new EmptyNavigableSet<>(this.comparator());
+                            set = new EmptyNavigableSet<>(nonNullComparator);
                         else if (diff == 0) {
                             if (newBounds.getUpperBoundType().isInclusive())
                                 throw e;                            // this indicates faulty logic in the underlying set
-                            set = new EmptyNavigableSet<>(this.comparator());
+                            set = new EmptyNavigableSet<>(nonNullComparator);
                         }
                     }
                 }

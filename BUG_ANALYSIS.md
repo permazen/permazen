@@ -3040,7 +3040,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** AbstractIterationSet.isEmpty() executes `return !this.iterator().hasNext();` without closing the returned CloseableIterator. Unlike size(), equals(), and toArray() in the same class, isEmpty() never uses try-with-resources. When the set is non-empty, hasNext() returns true and the iterator is not even exhausted, leaking underlying database cursors/KVStore iterators/snapshots on every isEmpty() call (affecting subclasses such as AbstractKVNavigableMap.EntrySet, DifferenceNavigableSet, UnionNavigableSet, ConvertedSet, and any AbstractNavigableMap.isEmpty() whose navigableKeySet() inherits this method).
 - **Suggested Fix:** Close the iterator with try-with-resources: `try (CloseableIterator<E> i = this.iterator()) { return !i.hasNext(); }`.
 
-#### 2. [High] AbstractMultiNavigableSet.createSubSet() uses unreversed comparator when reverse is true, silently dropping elements
+#### 2. [High] AbstractMultiNavigableSet.createSubSet() uses unreversed comparator when reverse is true, silently dropping elements ✅
 
 - **Severity:** High
 - **Category:** Logic Bug
