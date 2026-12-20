@@ -178,6 +178,7 @@
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>io.permazen.cli.app.CliMain</mainClass>
                                     <manifestEntries>
+                                        <Automatic-Module-Name>${automatic.module.name}</Automatic-Module-Name>
                                         <Multi-Release>true</Multi-Release><!-- Because some of our dependencies use this -->
                                     </manifestEntries>
                                 </transformer>

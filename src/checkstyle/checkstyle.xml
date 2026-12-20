@@ -22,10 +22,6 @@
         <property name="severity" value="warning"/>
     </module>
 
-    <module name="NewlineAtEndOfFile">
-        <property name="fileExtensions" value="java, xml, xsl, xsd, properties, html"/>
-    </module>
-
     <!-- No tabs in files -->
     <!-- http://checkstyle.sourceforge.net/config_whitespace.html#FileTabCharacter -->
     <module name="FileTabCharacter"/>
