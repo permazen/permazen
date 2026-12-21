@@ -37,6 +37,7 @@ import java.util.Map;
 public final class ApplicationClassLoader extends URLClassLoader {
 
     private static final Object LOCK = new Object();
+    private static final ClassLoader NULL_PARENT_KEY = new ClassLoader() { };
     private static final Map<ClassLoader, ApplicationClassLoader> INSTANCES = new MapMaker().weakKeys().makeMap();
     private static final LinkedHashSet<URI> EXTRA_URIS = new LinkedHashSet<>();     // sort URI's to avoid terrible URL.equals()
 
@@ -159,8 +160,9 @@ public final class ApplicationClassLoader extends URLClassLoader {
     public static ApplicationClassLoader getInstance(ClassLoader parent) {
         if (parent instanceof ApplicationClassLoader)
             return (ApplicationClassLoader)parent;
+        final ClassLoader parentKey = parent != null ? parent : NULL_PARENT_KEY;
         synchronized (ApplicationClassLoader.LOCK) {
-            return INSTANCES.computeIfAbsent(parent, ApplicationClassLoader::new);
+            return INSTANCES.computeIfAbsent(parentKey, ApplicationClassLoader::new);
         }
     }
 }

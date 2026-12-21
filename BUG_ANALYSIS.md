@@ -3048,7 +3048,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** In AbstractMultiNavigableSet.createSubSet(boolean reverse, Bounds<E> newBounds), line 102 computes `nonNullComparator = NavigableSets.getComparator(this.comparator(), false)` (ignoring `reverse`), and lines 118, 122, 126, 140, 144, and 148 construct `new EmptyNavigableSet<>(this.comparator())` with the unreversed comparator. When `reverse == true` and a constituent set is already bounded so that tailSet()/headSet() throws IllegalArgumentException in the reversed order, the catch block compares the reversed bound against set.last()/set.first() using the UNREVERSED comparator. For example, with s1 = {1,3,5,7,9}.subSet(3,true,7,true), s2 = {1,9}, and sub = NavigableSets.union(s1, s2).subSet(2,true,8,true) (elements {3,5,7}), calling sub.descendingSet() compares lowerBound 8 > s1.descendingSet().last() (3) using ascending order, wrongly concluding 8 is above the set and replacing s1 with EmptyNavigableSet, silently returning an empty set {} instead of {7,5,3}.
 - **Suggested Fix:** Use `final Comparator<? super E> nonNullComparator = NavigableSets.getComparator(this.comparator(), reverse);` and pass the reversed comparator (`this.getComparator(reverse)`) when creating EmptyNavigableSet instances.
 
-#### 3. [High] ApplicationClassLoader.getInstance(null) throws NullPointerException
+#### 3. [High] ApplicationClassLoader.getInstance(null) throws NullPointerException ✅
 
 - **Severity:** High
 - **Category:** NullPointerException
