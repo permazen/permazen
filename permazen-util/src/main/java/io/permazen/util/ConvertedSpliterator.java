@@ -75,7 +75,7 @@ public class ConvertedSpliterator<E, W> implements Spliterator<E> {
     @Override
     public Comparator<E> getComparator() {
         final Comparator<? super W> comparator = this.inner.getComparator();
-        return comparator != null ? new ConvertedComparator<E, W>(comparator, this.converter.reverse()) : null;
+        return new ConvertedComparator<>(comparator, this.converter.reverse());
     }
 
     @Override

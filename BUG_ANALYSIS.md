@@ -3080,7 +3080,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ConvertedNavigableMap.searchBelow() and searchAbove() catch IllegalArgumentException when the search key is outside the wrapped map's bounds, then call this.lastEntry() / this.firstEntry() inside a try/catch(NoSuchElementException) block (copy-pasted from ConvertedNavigableSet) and immediately dereference lastEntry.getKey() / firstEntry.getKey(). Unlike NavigableSet.first()/last(), NavigableMap.firstEntry()/lastEntry() return null when empty rather than throwing NoSuchElementException. Wrapping an empty bounded NavigableMap (e.g. new TreeMap<Integer, V>().subMap(10, true, 20, true)) and calling lowerEntry/floorEntry/lowerKey/floorKey/ceilingEntry/higherEntry/ceilingKey/higherKey with a key outside [10, 20] reliably throws NullPointerException.
 - **Suggested Fix:** Check `if (lastEntry == null) return null;` in searchBelow() and `if (firstEntry == null) return null;` in searchAbove() instead of catching NoSuchElementException.
 
-#### 7. [High] ConvertedSpliterator.getComparator() returns null for natural-ordered inner spliterator, breaking Spliterator.SORTED contract
+#### 7. [High] ConvertedSpliterator.getComparator() returns null for natural-ordered inner spliterator, breaking Spliterator.SORTED contract ✅
 
 - **Severity:** High
 - **Category:** API Contract Violation

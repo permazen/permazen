@@ -15,8 +15,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.NavigableMap;
 import java.util.NavigableSet;
+import java.util.Spliterator;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -151,5 +154,25 @@ public class ConvertedStuffTest extends TestSupport {
           = new ConvertedNavigableMap<String, Object, Integer, Object>(imap2, this.s2i, identity);
         Assert.assertNull(smap2.lowerEntry("" + Integer.MIN_VALUE));
         Assert.assertNull(smap2.higherEntry("" + Integer.MAX_VALUE));
+    }
+
+    @Test
+    public void testConvertedSpliterator() {
+        final TreeSet<Integer> set1 = new TreeSet<>();
+        set1.add(-1);
+        set1.add(45);
+        set1.add(123);
+        Assert.assertTrue((set1.spliterator().characteristics() & Spliterator.ORDERED) != 0);
+        final List<Integer> list1 = StreamSupport.stream(set1.spliterator(), false)
+          .sorted()
+          .collect(Collectors.toList());
+        Assert.assertEquals(list1, List.of(-1, 45, 123));
+
+        final NavigableSet<String> set2 = new ConvertedNavigableSet<String, Integer>(set1, this.s2i);
+        Assert.assertTrue((set2.spliterator().characteristics() & Spliterator.ORDERED) != 0);
+        final List<String> list2 = StreamSupport.stream(set2.spliterator(), false)
+          .sorted()
+          .collect(Collectors.toList());
+        Assert.assertEquals(list2, List.of("-1", "123", "45"));
     }
 }
