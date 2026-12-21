@@ -14,7 +14,6 @@ import java.util.NavigableSet;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Spliterator;
-import java.util.Spliterators;
 import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -236,8 +235,7 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
 
     @Override
     public Spliterator<E> spliterator() {
-        return Spliterators.spliterator(this.elems, this.minIndex, this.maxIndex,
-          Spliterator.CONCURRENT | Spliterator.IMMUTABLE | Spliterator.ORDERED | Spliterator.SORTED);
+        return ArraySpliterators.ofIncreasing(this.elems, this.minIndex, this.maxIndex, this.comparator);
     }
 
     @Override

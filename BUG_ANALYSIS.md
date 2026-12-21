@@ -3096,7 +3096,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ImmutableNavigableMap.entrySet() constructs an `ImmutableNavigableSet<>(entries, Comparator.comparing(Map.Entry::getKey, this.actualComparator))`. Because ImmutableNavigableSet.contains(Object) delegates to Arrays.binarySearch using that comparator, it compares only entry keys and completely ignores entry values. As a result, `map.entrySet().contains(Map.entry(existingKey, wrongValue))` returns true for any value, `map1.entrySet().equals(map2.entrySet())` returns true for any two maps with identical keys regardless of differing values, and `map.entrySet().contains("non-entry")` throws ClassCastException instead of returning false.
 - **Suggested Fix:** Override contains(Object) on the returned entrySet() (e.g., via a dedicated ImmutableNavigableSet subclass) to check `obj instanceof Map.Entry`, locate the entry by key, and verify `Objects.equals(entry.getValue(), found.getValue())`.
 
-#### 9. [High] ImmutableNavigableSet.spliterator() reports wrong comparator (breaking stream().sorted()) and invalid characteristics
+#### 9. [High] ImmutableNavigableSet.spliterator() reports wrong comparator (breaking stream().sorted()) and invalid characteristics ✅
 
 - **Severity:** High
 - **Category:** API Contract Violation
