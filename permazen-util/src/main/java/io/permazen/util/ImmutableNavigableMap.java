@@ -103,6 +103,10 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
     /**
      * Primary constructor.
      *
+     * <p>
+     * Note: the caller is responsible for ensuring that the values in {@code keys} are <i>monotonically increasing</i>
+     * with respect to {@code comparator}.
+     *
      * @param keys sorted key array; <i>this array is not copied and must be already sorted</i>
      * @param vals value array corresponding to {@code keys}; <i>this array is not copied</i>
      * @param minIndex minimum index into arrays (inclusive)
@@ -315,7 +319,7 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
 
     @Override
     public NavigableSet<K> navigableKeySet() {
-        return new ImmutableNavigableSet<>(this.bounds, this.keys, this.minIndex, this.maxIndex, this.comparator);
+        return new ImmutableNavigableSet<>(this.bounds, this.keys, this.minIndex, this.maxIndex, this.comparator, null);
     }
 
     @Override
@@ -326,7 +330,9 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
           = (AbstractMap.SimpleImmutableEntry<K, V>[])new AbstractMap.SimpleImmutableEntry<?, ?>[size];
         for (int i = this.minIndex; i < this.maxIndex; i++)
             entries[i - this.minIndex] = this.createEntry(i);
-        return new ImmutableNavigableSet<>(entries, Comparator.comparing(Map.Entry::getKey, this.actualComparator));
+        return new ImmutableNavigableSet<>(Bounds.full(), entries, 0, size,
+          Comparator.comparing(Map.Entry::getKey, this.actualComparator),
+          (entry1, entry2) -> Objects.equals(entry1.getValue(), entry2.getValue()));
     }
 
 // ConcurrentNavigableMap

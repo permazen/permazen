@@ -27,12 +27,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.AbstractMap;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NavigableSet;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.SortedMap;
@@ -250,6 +252,27 @@ public abstract class TestSupport {
             TestSupport.checkMap(((NavigableMap)actual).descendingMap(), expected, false);
         if (recurse && expected instanceof NavigableMap)
             TestSupport.checkMap(actual, ((NavigableMap)expected).descendingMap(), false);
+
+        // Check that the set returned by entrySet() is not just comparing keys when testing for equality
+        final Set<Map.Entry> entrySet = actual.entrySet();
+        if (!entrySet.isEmpty()) {
+            final Object firstValue = actual.values().iterator().next();
+            final boolean allValuesEqual = actual.values().stream()
+              .allMatch(value -> Objects.equals(value, firstValue));
+            if (!allValuesEqual) {
+                final Set<Map.Entry> newEntrySet = entrySet.stream()
+                  .map(entry -> TestSupport.newValueFor(entry, firstValue))
+                  .collect(Collectors.toSet());
+                Assert.assertNotEquals(newEntrySet, entrySet);
+                Assert.assertNotEquals(entrySet, newEntrySet);
+                Assert.assertTrue(newEntrySet.stream().anyMatch(entry -> !entrySet.contains(entry)));
+            }
+        }
+    }
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private static Map.Entry newValueFor(Map.Entry entry, Object newValue) {
+        return new AbstractMap.SimpleImmutableEntry(entry.getKey(), newValue);
     }
 
     // Workaround https://github.com/cbeust/testng/issues/1734

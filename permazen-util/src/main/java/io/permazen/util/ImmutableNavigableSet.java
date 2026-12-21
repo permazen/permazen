@@ -15,6 +15,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Spliterator;
 import java.util.Spliterators;
+import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -34,6 +35,7 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
     private final int maxIndex;
     private final Comparator<? super E> comparator;
     private final Comparator<? super E> actualComparator;
+    private final BiPredicate<? super E, ? super E> equalityRefinement;
 
 // Constructors
 
@@ -70,11 +72,15 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
      * @throws IllegalArgumentException if {@code elems} is null
      */
     public ImmutableNavigableSet(E[] elems, Comparator<? super E> comparator) {
-        this(Bounds.full(), checkNull(elems), 0, elems.length, comparator);
+        this(Bounds.full(), checkNull(elems), 0, elems.length, comparator, null);
     }
 
     /**
      * Primary constructor.
+     *
+     * <p>
+     * Note: the caller is responsible for ensuring that the values in {@code elems} are <i>monotonically increasing</i>
+     * with respect to {@code comparator}.
      *
      * @param elems sorted element array; <i>this array is not copied and must be already sorted</i>
      * @param minIndex minimum index into array (inclusive)
@@ -85,11 +91,12 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
      * @throws IllegalArgumentException if {@code minIndex > maxIndex}
      */
     public ImmutableNavigableSet(E[] elems, int minIndex, int maxIndex, Comparator<? super E> comparator) {
-        this(Bounds.full(), elems, minIndex, maxIndex, comparator);
+        this(Bounds.full(), elems, minIndex, maxIndex, comparator, null);
     }
 
     @SuppressWarnings("unchecked")
-    ImmutableNavigableSet(Bounds<E> bounds, E[] elems, int minIndex, int maxIndex, Comparator<? super E> comparator) {
+    ImmutableNavigableSet(Bounds<E> bounds, E[] elems, int minIndex, int maxIndex,
+      Comparator<? super E> comparator, BiPredicate<? super E, ? super E> equalityRefinement) {
         super(bounds);
         Preconditions.checkArgument(elems != null);
         Preconditions.checkArgument(minIndex >= 0 && maxIndex >= minIndex);
@@ -99,6 +106,7 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
         this.maxIndex = maxIndex;
         this.comparator = comparator;
         this.actualComparator = NavigableSets.comparatorOrNatural(this.comparator);
+        this.equalityRefinement = equalityRefinement;
         assert this.checkSorted();
     }
 
@@ -159,8 +167,21 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public boolean contains(Object obj) {
-        return this.find(obj) >= 0;
+        final int index = this.find(obj);
+        if (index < 0)
+            return false;
+        if (this.equalityRefinement != null) {
+            final E elem = this.elems[index];
+            try {
+                if (!this.equalityRefinement.test((E)obj, elem))
+                    return false;
+            } catch (ClassCastException e) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -273,9 +294,11 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
             final int newSize = newMaxIndex - newMinIndex;
             return new ImmutableNavigableSet<E>(newBounds,
               ImmutableNavigableSet.reverseArray(Arrays.copyOfRange(this.elems, newMinIndex, newMaxIndex)),
-              0, newSize, ImmutableNavigableSet.reversedComparator(this.comparator));
-        } else
-            return new ImmutableNavigableSet<E>(newBounds, this.elems, newMinIndex, newMaxIndex, this.comparator);
+              0, newSize, ImmutableNavigableSet.reversedComparator(this.comparator), this.equalityRefinement);
+        } else {
+            return new ImmutableNavigableSet<E>(newBounds,
+              this.elems, newMinIndex, newMaxIndex, this.comparator, this.equalityRefinement);
+        }
     }
 
     static <T> T[] reverseArray(T[] array) {

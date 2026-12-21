@@ -3088,7 +3088,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ConvertedSpliterator.getComparator() returns null when this.inner.getComparator() returns null. However, a null return from getComparator() on a Spliterator reporting Spliterator.SORTED asserts that the spliterator's elements (type E) are sorted in E's natural Comparable order. When this.inner is sorted by W's natural order (e.g. TreeSet<Integer>), the converted elements of type E are ordered by converting E -> W and comparing W naturally—not by E's natural order (and E may not even implement Comparable). Stream operations such as StreamSupport.stream(convertedSet.spliterator(), false).sorted() see SORTED with null comparator and skip sorting, yielding wrongly ordered results (e.g. String keys "-1", "45", "123" instead of "-1", "123", "45") or ClassCastException.
 - **Suggested Fix:** Always wrap the inner comparator (even when null, which ConvertedComparator already handles via comparatorOrNatural): `return new ConvertedComparator<>(this.inner.getComparator(), this.converter.reverse());`.
 
-#### 8. [High] ImmutableNavigableMap.entrySet() ignores entry values in contains() and equals()
+#### 8. [High] ImmutableNavigableMap.entrySet() ignores entry values in contains() and equals() ✅
 
 - **Severity:** High
 - **Category:** Logic Bug
