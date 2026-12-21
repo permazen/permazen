@@ -38,7 +38,7 @@ public final class ApplicationClassLoader extends URLClassLoader {
 
     private static final Object LOCK = new Object();
     private static final ClassLoader NULL_PARENT_KEY = new ClassLoader() { };
-    private static final Map<ClassLoader, ApplicationClassLoader> INSTANCES = new MapMaker().weakKeys().makeMap();
+    private static final Map<ClassLoader, ApplicationClassLoader> INSTANCES = new MapMaker().weakKeys().weakValues().makeMap();
     private static final LinkedHashSet<URI> EXTRA_URIS = new LinkedHashSet<>();     // sort URI's to avoid terrible URL.equals()
 
 // Constructors

@@ -3056,7 +3056,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ApplicationClassLoader.getInstance(ClassLoader parent) explicitly documents `@param parent parent class loader, or null for the boot class loader`, and getInstance() passes Thread.currentThread().getContextClassLoader(), which can legally be null. However, INSTANCES is created via Guava's `new MapMaker().weakKeys().makeMap()`, which forbids null keys. Calling getInstance(null) (or getInstance() when TCCL is null) invokes INSTANCES.computeIfAbsent(null, ...) and throws NullPointerException.
 - **Suggested Fix:** Handle `parent == null` separately via a dedicated static field (or use a non-null sentinel object key for the bootstrap class loader while passing null to the constructor).
 
-#### 4. [High] ApplicationClassLoader.INSTANCES leaks all ClassLoaders due to strong value referencing weak key
+#### 4. [High] ApplicationClassLoader.INSTANCES leaks all ClassLoaders due to strong value referencing weak key ✅
 
 - **Severity:** High
 - **Category:** Resource Leak
