@@ -652,14 +652,8 @@ public final class ByteData implements Comparable<ByteData> {
             // Build result
             final ByteData result = new ByteData(this.buf, 0, this.size);
 
-            // Mark the first "size" bytes as read-only, unless the entire buffer
-            // was utilized, in which case there's no point in keeping it around.
-            if (this.size < this.buf.length)
-                this.numReadOnly = Math.max(this.numReadOnly, this.size);
-            else {
-                this.buf = ByteData.EMPTY_BYTE_ARRAY;       // probably this will never get used, so keep it short
-                this.numReadOnly = 0;
-            }
+            // Mark the first "size" bytes as read-only
+            this.numReadOnly = Math.max(this.numReadOnly, this.size);
 
             // Done
             return result;
@@ -692,7 +686,10 @@ public final class ByteData implements Comparable<ByteData> {
          */
         public synchronized void truncate(int size) {
             Preconditions.checkArgument(size >= 0 && size <= this.size, "invalid size");
-            this.size = size;
+            if ((this.size = size) == 0) {
+                this.buf = ByteData.EMPTY_BYTE_ARRAY;
+                this.numReadOnly = 0;
+            }
         }
 
     // Internal Methods

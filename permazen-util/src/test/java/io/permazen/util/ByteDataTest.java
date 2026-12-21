@@ -198,4 +198,31 @@ public class ByteDataTest extends TestSupport {
         assert r.dataNotYetRead().equals(ByteData.of(6, 7));
         assert r.readBytes(1).equals(ByteData.of(6));
     }
+
+    @Test
+    public void testToByteData() throws Exception {
+        ByteData.Writer w = ByteData.newWriter(3);
+        w.write(0x01);
+        w.write(0x02);
+        w.write(0x03);
+        ByteData data1 = w.toByteData();
+        ByteData data2 = w.toByteData();
+        assert data2.equals(data1);
+    }
+
+    @Test
+    public void testToByteData2() throws Exception {
+        ByteData.Writer w = ByteData.newWriter(3);
+        w.write(0x01);
+        w.write(0x02);
+        w.write(0x03);
+        ByteData data1 = w.toByteData();
+        w.reset();
+        w.write(0x04);
+        w.write(0x05);
+        w.write(0x06);
+        assert data1.equals(ByteData.of(1, 2, 3));
+        ByteData data2 = w.toByteData();
+        assert data2.equals(ByteData.of(4, 5, 6));
+    }
 }

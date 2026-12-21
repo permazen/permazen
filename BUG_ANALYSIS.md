@@ -3064,7 +3064,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ApplicationClassLoader caches instances in `INSTANCES = new MapMaker().weakKeys().makeMap()` with the stated goal of avoiding class loader memory leaks. However, INSTANCES holds strong references to its values (ApplicationClassLoader), and each ApplicationClassLoader extends URLClassLoader/ClassLoader, which holds a strong reference to its `parent` field (the map key). Because the map value strongly references the map key, no key in INSTANCES can ever become weakly reachable, completely defeating weakKeys() and permanently leaking every parent ClassLoader, ApplicationClassLoader, and all classes loaded by them.
 - **Suggested Fix:** Use `new MapMaker().weakKeys().weakValues().makeMap()` (or store WeakReference<ApplicationClassLoader> values) so unreferenced ApplicationClassLoader instances and their parent class loaders can be garbage collected.
 
-#### 5. [High] ByteData.Writer.toByteData() corrupts writer buffer when buffer is exactly full
+#### 5. [High] ByteData.Writer.toByteData() corrupts writer buffer when buffer is exactly full ✅
 
 - **Severity:** High
 - **Category:** Logic Bug
