@@ -251,6 +251,7 @@ public abstract class AbstractNavigableMap<K, V> extends AbstractMap<K, V> imple
      * @param maxKey upper limit for search
      * @param inclusive true if {@code maxKey} itself is a candidate
      * @return highest element below {@code maxKey}, or null if not found
+     * @throws IllegalArgumentException if this map has a restricted range and {@code maxKey} lies outside that range
      */
     protected Map.Entry<K, V> searchBelow(K maxKey, boolean inclusive) {
         if (!this.isWithinLowerBound(maxKey))
@@ -272,6 +273,7 @@ public abstract class AbstractNavigableMap<K, V> extends AbstractMap<K, V> imple
      * @param minKey lower limit for search
      * @param inclusive true if {@code minKey} itself is a candidate
      * @return lowest element above {@code minKey}, or null if not found
+     * @throws IllegalArgumentException if this map has a restricted range and {@code minKey} lies outside that range
      */
     protected Map.Entry<K, V> searchAbove(K minKey, boolean inclusive) {
         if (!this.isWithinUpperBound(minKey))

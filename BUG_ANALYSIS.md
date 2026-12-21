@@ -3072,7 +3072,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** In ByteData.Writer.toByteData(), when this.size == this.buf.length (e.g. ByteData.newWriter(4) after writing 4 bytes, or the default writer after writing 128/256/512/... bytes), the else branch replaces this.buf with ByteData.EMPTY_BYTE_ARRAY (length 0) and sets this.numReadOnly = 0 without resetting this.size. This leaves the writer in a corrupted state with this.size > this.buf.length. Any subsequent toByteData() throws IndexOutOfBoundsException at line 653, and any subsequent write() or makeRoom() throws ArrayIndexOutOfBoundsException at line 734 (System.arraycopy(this.buf, 0, newBuf, 0, this.size) copying from the 0-length array). Calling truncate(k) with k > 0 followed by write() or toByteData() crashes in the same way.
 - **Suggested Fix:** Remove the else branch that sets this.buf = ByteData.EMPTY_BYTE_ARRAY in toByteData(), and always record this.numReadOnly = Math.max(this.numReadOnly, this.size). Only release this.buf (setting it to EMPTY_BYTE_ARRAY and numReadOnly = 0) when truncate(0)/reset() is called.
 
-#### 6. [High] ConvertedNavigableMap.searchBelow()/searchAbove() throw NullPointerException on empty bounded map
+#### 6. [High] ConvertedNavigableMap.searchBelow()/searchAbove() throw NullPointerException on empty bounded map ✅
 
 - **Severity:** High
 - **Category:** NullPointerException

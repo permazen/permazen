@@ -145,5 +145,11 @@ public class ConvertedStuffTest extends TestSupport {
           new ConvertedNavigableMap<Integer, Object, String, Object>(smap, this.i2s, identity), this.s2i, identity));
         Assert.assertEquals(imap, new ConvertedNavigableMap<Integer, Object, String, Object>(
           new ConvertedNavigableMap<String, Object, Integer, Object>(imap, this.s2i, identity), this.i2s, identity));
+
+        final NavigableMap<Integer, Object> imap2 = imap.subMap(80, true, 90, false);
+        final NavigableMap<String, Object> smap2
+          = new ConvertedNavigableMap<String, Object, Integer, Object>(imap2, this.s2i, identity);
+        Assert.assertNull(smap2.lowerEntry("" + Integer.MIN_VALUE));
+        Assert.assertNull(smap2.higherEntry("" + Integer.MAX_VALUE));
     }
 }

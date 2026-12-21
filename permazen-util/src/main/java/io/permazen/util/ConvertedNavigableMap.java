@@ -12,7 +12,6 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NavigableSet;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 /**
@@ -145,12 +144,9 @@ public class ConvertedNavigableMap<K, V, WK, WV> extends AbstractNavigableMap<K,
         try {
             return super.searchBelow(maxKey, inclusive);
         } catch (IllegalArgumentException e) {                      // handle case where elem is out of bounds
-            final Map.Entry<K, V> lastEntry;
-            try {
-                lastEntry = this.lastEntry();
-            } catch (NoSuchElementException e2) {
+            final Map.Entry<K, V> lastEntry = this.lastEntry();
+            if (lastEntry == null)
                 return null;
-            }
             return this.getComparator(false).compare(maxKey, lastEntry.getKey()) > 0 ? lastEntry : null;
         }
     }
@@ -160,12 +156,9 @@ public class ConvertedNavigableMap<K, V, WK, WV> extends AbstractNavigableMap<K,
         try {
             return super.searchAbove(minKey, inclusive);
         } catch (IllegalArgumentException e) {                      // handle case where elem is out of bounds
-            final Map.Entry<K, V> firstEntry;
-            try {
-                firstEntry = this.firstEntry();
-            } catch (NoSuchElementException e2) {
+            final Map.Entry<K, V> firstEntry = this.firstEntry();
+            if (firstEntry == null)
                 return null;
-            }
             return this.getComparator(false).compare(minKey, firstEntry.getKey()) < 0 ? firstEntry : null;
         }
     }

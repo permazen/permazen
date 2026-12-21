@@ -219,6 +219,7 @@ public abstract class AbstractNavigableSet<E> extends AbstractIterationSet<E> im
      * @param elem upper limit for search
      * @param inclusive true if {@code elem} itself is a candidate
      * @return highest element below {@code elem}, or null if not found
+     * @throws IllegalArgumentException if this set has a restricted range and {@code elem} lies outside that range
      */
     protected E searchBelow(E elem, boolean inclusive) {
         if (!this.isWithinLowerBound(elem))
@@ -240,6 +241,7 @@ public abstract class AbstractNavigableSet<E> extends AbstractIterationSet<E> im
      * @param elem lower limit for search
      * @param inclusive true if {@code elem} itself is a candidate
      * @return lowest element above {@code elem}, or null if not found
+     * @throws IllegalArgumentException if this set has a restricted range and {@code elem} lies outside that range
      */
     protected E searchAbove(E elem, boolean inclusive) {
         if (!this.isWithinUpperBound(elem))
