@@ -3104,7 +3104,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ImmutableNavigableSet.spliterator() delegates to `Spliterators.spliterator(this.elems, this.minIndex, this.maxIndex, Spliterator.CONCURRENT | Spliterator.IMMUTABLE | Spliterator.ORDERED | Spliterator.SORTED)`. This has three contract violations: (1) Spliterators.ArraySpliterator.getComparator() always returns null whenever SORTED is set, ignoring this.comparator. On any ImmutableNavigableSet with a custom comparator or on descendingSet() (which uses Comparator.reverseOrder()), spliterator().getComparator() falsely claims natural ascending order, causing `set.descendingSet().stream().sorted()` to silently skip sorting and return elements in descending order; (2) Spliterator explicitly forbids reporting both CONCURRENT and IMMUTABLE together as they are mutually exclusive; (3) Spliterator.DISTINCT is omitted despite this being a Set.
 - **Suggested Fix:** Return a custom Spliterator (or delegating wrapper around Spliterators.spliterator) with characteristics `Spliterator.IMMUTABLE | Spliterator.ORDERED | Spliterator.SORTED | Spliterator.DISTINCT` (plus SIZED/SUBSIZED from ArraySpliterator) whose getComparator() returns `ImmutableNavigableSet.this.comparator()`.
 
-#### 10. [High] IntersectionNavigableSet.createSubSet() passes old bounds instead of newBounds
+#### 10. [High] IntersectionNavigableSet.createSubSet() passes old bounds instead of newBounds ✅
 
 - **Severity:** High
 - **Category:** Logic Bug

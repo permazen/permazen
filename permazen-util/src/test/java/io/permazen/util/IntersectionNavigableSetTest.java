@@ -175,6 +175,29 @@ public class IntersectionNavigableSetTest extends TestSupport {
         TestSupport.checkSet(intersect4, buildSet(100, 200));
     }
 
+    @Test
+    public void testSubSet2() {
+        final NavigableSet<Integer> set1 = new TreeSet<>();
+        set1.add(1);
+        set1.add(2);
+        set1.add(3);
+        set1.add(4);
+        set1.add(5);
+        final NavigableSet<Integer> set2 = new TreeSet<>();
+        set2.add(2);
+        set2.add(3);
+        set2.add(4);
+        set2.add(5);
+        set2.add(6);
+        final NavigableSet<Integer> set3 = NavigableSets.intersection(set1, set2);
+        TestSupport.checkSet(set3, buildSet(2, 3, 4, 5));
+        Assert.assertEquals(((AbstractNavigableSet<Integer>)set3).getBounds(),
+          new Bounds<Integer>());
+        final NavigableSet<Integer> set4 = set3.subSet(3, true, 4, true);
+        Assert.assertEquals(((AbstractNavigableSet<Integer>)set4).getBounds(),
+          new Bounds<Integer>(3, BoundType.INCLUSIVE, 4, BoundType.INCLUSIVE));
+    }
+
     private void verifyIntersection(List<NavigableSet<Integer>> sets) {
         final NavigableSet<Integer> expected = this.calculateIntersection(sets);
         final IntersectionNavigableSet<Integer> actual = new IntersectionNavigableSet<Integer>(sets);
