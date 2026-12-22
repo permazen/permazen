@@ -3136,7 +3136,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** UniqueIterator's single-argument constructor `UniqueIterator(Iterator)` calls `this(iterator, null)`, and the two-argument constructor Javadoc states "If comparator is null, Object.equals is used" (which next() implements at lines 68-69). However, line 52 executes `Preconditions.checkArgument(comparator != null, "null comparator")`, causing both `new UniqueIterator<>(iter)` and `new UniqueIterator<>(iter, null)` to unconditionally throw IllegalArgumentException.
 - **Suggested Fix:** Remove line 52 (`Preconditions.checkArgument(comparator != null, "null comparator");`).
 
-#### 14. [Medium] Required runtime dependency Guava is declared with provided scope in permazen-util
+#### 14. [Medium] Required runtime dependency Guava is declared with provided scope in permazen-util ✅
 
 - **Severity:** Medium
 - **Category:** Build/POM Issue
