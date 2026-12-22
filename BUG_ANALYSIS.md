@@ -3152,7 +3152,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** Bounds.isWithinBounds(Comparator, Bounds) only checks `other.lowerBound` when `other.lowerBoundType != BoundType.NONE` and only checks `other.upperBound` when `other.upperBoundType != BoundType.NONE`. If `this` has a lower or upper bound (e.g., [5, 10]) and `other` is unbounded on that side (e.g., (-∞, 8], [6, +∞), or completely unbounded (-∞, +∞)), the check is skipped and isWithinBounds() wrongly returns true. Additionally, `other.lowerBound` is never checked against `this.upperBound` and `other.upperBound` is never checked against `this.lowerBound`, so disjoint one-sided bounds like Bounds.le(2) or Bounds.ge(20) return true against [5, 10], and AbstractNavigableSet.subSet(5, true, 10, false).tailSet(10, true) is erroneously accepted instead of throwing IllegalArgumentException.
 - **Suggested Fix:** Return false when `this.hasLowerBound() && !other.hasLowerBound()` or `this.hasUpperBound() && !other.hasUpperBound()` (unless `other.isEmpty(comparator)`), and also verify that `other`'s lower bound does not violate `this`'s upper bound and `other`'s upper bound does not violate `this`'s lower bound.
 
-#### 16. [Medium] ByteData.Reader.mark() omits synchronized despite explicit comment
+#### 16. [Medium] ByteData.Reader.mark() omits synchronized despite explicit comment ✅
 
 - **Severity:** Medium
 - **Category:** Concurrency/Race Condition
