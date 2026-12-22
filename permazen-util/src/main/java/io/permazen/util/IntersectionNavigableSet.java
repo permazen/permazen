@@ -48,6 +48,8 @@ class IntersectionNavigableSet<E> extends AbstractMultiNavigableSet<E> {
 
     @Override
     public boolean contains(Object obj) {
+        if (this.list.isEmpty())
+            return false;
         for (NavigableSet<E> set : this.list) {
             if (!set.contains(obj))
                 return false;

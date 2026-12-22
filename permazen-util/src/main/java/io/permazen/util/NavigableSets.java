@@ -38,7 +38,7 @@ public final class NavigableSets {
      */
     public static <E> NavigableSet<E> intersection(Collection<? extends NavigableSet<E>> sets) {
         Preconditions.checkArgument(sets != null, "null sets");
-        if (sets.stream().anyMatch(EmptyNavigableSet.class::isInstance))
+        if (sets.isEmpty() || sets.stream().anyMatch(EmptyNavigableSet.class::isInstance))
             return new EmptyNavigableSet<>(null);
         return new IntersectionNavigableSet<>(sets);
     }

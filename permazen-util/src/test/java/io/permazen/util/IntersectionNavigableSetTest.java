@@ -228,4 +228,10 @@ public class IntersectionNavigableSetTest extends TestSupport {
         }
         return set;
     }
+
+    @Test
+    public void testEmptyIntersection() {
+        final NavigableSet<Integer> set = NavigableSets.<Integer>intersection(List.of());
+        Assert.assertFalse(set.contains(3));
+    }
 }

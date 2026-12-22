@@ -3176,7 +3176,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** In ImmutableNavigableSet.createSubSet() (lines 237-273) and ImmutableNavigableMap.createSubMap() (lines 398-435), when `subSet(x, false, x, false)` or `subMap(x, false, x, false)` is called for an element/key `x` that exists at index `idx` in the underlying array, the exclusive lower bound sets `newMinIndex = idx + 1` while the exclusive upper bound sets `newMaxIndex = idx`. Because `newMinIndex > newMaxIndex`, the constructor's `Preconditions.checkArgument(minIndex >= 0 && maxIndex >= minIndex)` throws IllegalArgumentException. Under the NavigableSet/NavigableMap contract (and TreeSet/TreeMap behavior), an exclusive-to-exclusive empty range `(x, x)` is valid and must return an empty view.
 - **Suggested Fix:** Clamp `if (newMaxIndex < newMinIndex) newMaxIndex = newMinIndex;` in both ImmutableNavigableSet.createSubSet() and ImmutableNavigableMap.createSubMap() (lines 389-436) before constructing the new instance.
 
-#### 19. [Medium] Empty IntersectionNavigableSet.contains() returns true for every object
+#### 19. [Medium] Empty IntersectionNavigableSet.contains() returns true for every object ✅
 
 - **Severity:** Medium
 - **Category:** Logic Bug
