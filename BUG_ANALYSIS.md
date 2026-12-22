@@ -3112,7 +3112,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** IntersectionNavigableSet.createSubSet(boolean reverse, Bounds<E> newBounds, List<NavigableSet<E>> newList) constructs the returned subset using `this.bounds` (`bounds`) instead of the parameter `newBounds`. As a result, subSet/headSet/tailSet views retain the parent's bounds instead of newBounds (breaking getBounds() and failing to reject subsequent out-of-range sub-views), and calling descendingSet() on a bounded intersection pairs the reversed comparator with unreversed bounds, causing bounds checks and floor/ceiling/headSet/tailSet operations to fail or behave erroneously.
 - **Suggested Fix:** Pass `newBounds` instead of `bounds`: `return new IntersectionNavigableSet<>(newList, newComparator, newBounds);`.
 
-#### 11. [High] NavigableSetPager.readCurrentPage() leaks CloseableIterator on early break and ignores filter in hasPrevPage/hasNextPage
+#### 11. [High] NavigableSetPager.readCurrentPage() leaks CloseableIterator on early break and ignores filter in hasPrevPage/hasNextPage ✅
 
 - **Severity:** High
 - **Category:** Resource Leak

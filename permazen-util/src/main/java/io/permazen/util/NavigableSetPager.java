@@ -9,6 +9,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.NavigableSet;
 import java.util.function.Predicate;
@@ -30,7 +31,7 @@ import java.util.function.Predicate;
  * After movement, {@link #hasNextPage} and {@link #hasPrevPage} indicate whether adjacent pages exist.
  *
  * <p>
- * The {@linkplain #setDescending view ordering} can be either ascending (default) or descending. With descending view ordering,
+ * The {@linkplain #isDescending view ordering} can be either ascending (default) or descending. With descending view ordering,
  * the set is viewed in reverse, i.e., as if viewing the result of {@link NavigableSet#descendingSet}.
  *
  * @param <E> set element type
@@ -312,17 +313,20 @@ public abstract class NavigableSetPager<E> {
         // Gather up to one page's worth of data and remember the limit we reach, if any, to become the next anchor point
         this.limit = null;
         List<E> page = new ArrayList<>(this.pageSize);
-        for (E item : anchorSet) {
-            if (this.filter != null && !this.filter.test(item))
-                continue;
-            if (this.backwards)
-                page.add(item);
-            if (page.size() >= this.pageSize) {
-                this.limit = new Bound(item);
-                break;
+        try (CloseableIterator<E> i = CloseableIterator.wrap(anchorSet.iterator())) {
+            while (i.hasNext()) {
+                final E item = i.next();
+                if (this.filter != null && !this.filter.test(item))
+                    continue;
+                if (this.backwards)
+                    page.add(item);
+                if (page.size() >= this.pageSize) {
+                    this.limit = new Bound(item);
+                    break;
+                }
+                if (!this.backwards)
+                    page.add(item);
             }
-            if (!this.backwards)
-                page.add(item);
         }
 
         // If we immediately ran out of items, bounce off the end and load a full page going in the opposite direction
@@ -335,16 +339,17 @@ public abstract class NavigableSetPager<E> {
 
         // Determine if there is any data before the anchor point
         if (this.anchor != null) {
-            this.dataBefore = this.backwards ?
-              !set.tailSet(this.anchor.getValue(), true).isEmpty() :
-              !set.headSet(this.anchor.getValue(), false).isEmpty();
+            final Iterator<E> elementsBefore = this.backwards ?
+              set.tailSet(this.anchor.getValue(), true).iterator() :
+              set.headSet(this.anchor.getValue(), false).descendingIterator();
+            this.dataBefore = this.anyUnfilteredExistIn(elementsBefore);
         } else
             this.dataBefore = false;
 
         // Determine if there is any data after the page limit
         if (this.limit != null) {
             this.dataAfter = this.backwards ?
-              !set.headSet(this.limit.getValue(), false).isEmpty() :
+              this.anyUnfilteredExistIn(set.headSet(this.limit.getValue(), false).descendingIterator()) :
               true;                             // we already know there's one because we read it and it became this.limit
         } else
             this.dataAfter = false;
@@ -355,6 +360,20 @@ public abstract class NavigableSetPager<E> {
 
         // Done
         return page;
+    }
+
+    private boolean anyUnfilteredExistIn(Iterator<E> iterator) {
+        try (CloseableIterator<E> i = CloseableIterator.wrap(iterator)) {
+            if (this.filter == null)
+                return i.hasNext();
+            while (i.hasNext()) {
+                final E item = i.next();
+                if (!this.filter.test(item))
+                    continue;
+                return true;
+            }
+        }
+        return false;
     }
 
 // Subclass methods
