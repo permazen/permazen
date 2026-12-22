@@ -7,8 +7,8 @@ package io.permazen.util;
 
 import com.google.common.base.Converter;
 
-import java.util.AbstractMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Converted {@link Map.Entry}.
@@ -19,15 +19,13 @@ import java.util.Map;
  * @param <WV> value type of wrapped entry
  */
 @SuppressWarnings("serial")
-class ConvertedMapEntry<K, V, WK, WV> extends AbstractMap.SimpleEntry<K, V> {
+class ConvertedMapEntry<K, V, WK, WV> implements Map.Entry<K, V> {
 
     private final Converter<K, WK> keyConverter;
     private final Converter<V, WV> valueConverter;
     private final Map.Entry<WK, WV> wentry;
 
     ConvertedMapEntry(Converter<K, WK> keyConverter, Converter<V, WV> valueConverter, Map.Entry<WK, WV> wentry) {
-        super(wentry.getKey() != null ? keyConverter.reverse().convert(wentry.getKey()) : null,
-          wentry.getValue() != null ? valueConverter.reverse().convert(wentry.getValue()) : null);
         this.keyConverter = keyConverter;
         this.valueConverter = valueConverter;
         this.wentry = wentry;
@@ -40,6 +38,8 @@ class ConvertedMapEntry<K, V, WK, WV> extends AbstractMap.SimpleEntry<K, V> {
     public Converter<V, WV> getValueConverter() {
         return this.valueConverter;
     }
+
+// Map.Entry
 
     @Override
     public K getKey() {
@@ -57,5 +57,20 @@ class ConvertedMapEntry<K, V, WK, WV> extends AbstractMap.SimpleEntry<K, V> {
     public V setValue(V value) {
         final WV prev = this.wentry.setValue(value != null ? this.valueConverter.convert(value) : null);
         return prev != null ? this.valueConverter.reverse().convert(prev) : null;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(this.getKey()) ^ Objects.hashCode(this.getValue());
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this)
+            return true;
+        if (obj == null || !(obj instanceof Map.Entry<?, ?> that))
+            return false;
+        return Objects.equals(that.getKey(), this.getKey())
+          && Objects.equals(that.getValue(), this.getValue());
     }
 }

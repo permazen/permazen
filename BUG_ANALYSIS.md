@@ -3160,7 +3160,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ByteData.Reader is documented as thread-safe including mark/reset, and lines 781-785 override mark(int) with the explicit comment `// The "synchronized" keyword is missing from ByteArrayInputStream.mark()`. However, the overriding method itself omits `synchronized`, so mark() still reads `this.pos` and writes `this.mark` without holding the monitor lock, racing with synchronized read/reset/advance/unread calls.
 - **Suggested Fix:** Add the `synchronized` keyword: `public synchronized void mark(int readAheadLimit)`.
 
-#### 17. [Medium] ConvertedMapEntry uses stale snapshot fields in equals(), hashCode(), and toString() after setValue()
+#### 17. [Medium] ConvertedMapEntry uses stale snapshot fields in equals(), hashCode(), and toString() after setValue() ✅
 
 - **Severity:** Medium
 - **Category:** API Contract Violation
