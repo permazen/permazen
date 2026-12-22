@@ -10,6 +10,7 @@ import io.permazen.test.TestSupport;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
@@ -125,7 +126,7 @@ public class BoundsTest extends TestSupport {
               expectedInLower && expectedInUpper);
 
             // Check that value is within unbounded bounds
-            Assert.assertTrue(b.isWithinBounds(null, new Bounds<Integer>()));
+            Assert.assertTrue(new Bounds<Integer>().isWithinBounds(null, b));
 
             final boolean expectedLowerInc = lowerCompare >= 0;
             final boolean expectedLowerExc = lowerCompare > 0;
@@ -224,4 +225,46 @@ public class BoundsTest extends TestSupport {
         Assert.assertEquals(b10.union(c, b6), b6);
     }
     // CHECKSTYLE ON: ParenPad
+
+    @Test
+    public void testBoundsWithinBounds() {
+
+        final List<Bounds<Integer>> list = List.of(
+          /* 0 */   new Bounds<>(),
+
+          /* 1 */   new Bounds<>(20, BoundType.INCLUSIVE, true),
+          /* 2 */   new Bounds<>(20, BoundType.EXCLUSIVE, true),
+          /* 3 */   new Bounds<>(10, BoundType.INCLUSIVE, false),
+          /* 4 */   new Bounds<>(10, BoundType.EXCLUSIVE, false),
+
+          /* 5 */   new Bounds<>(10, BoundType.INCLUSIVE, 20, BoundType.INCLUSIVE),
+          /* 6 */   new Bounds<>(10, BoundType.INCLUSIVE, 20, BoundType.EXCLUSIVE),
+          /* 7 */   new Bounds<>(10, BoundType.EXCLUSIVE, 20, BoundType.INCLUSIVE),
+          /* 8 */   new Bounds<>(10, BoundType.EXCLUSIVE, 20, BoundType.EXCLUSIVE)
+        );
+
+        for (int i = 0; i <= 8; i++) {
+            final Bounds<Integer> a = list.get(i);
+            for (int j = 0; j <= 8; j++) {
+                final Bounds<Integer> b = list.get(j);
+                final List<Integer> within = switch (i) {
+                // CHECKSTYLE OFF: ParenPad
+                case 0 -> List.of(0, 1, 2, 3, 4, 5, 6, 7, 8);
+                case 1 -> List.of(   1, 2,       5, 6, 7, 8);
+                case 2 -> List.of(      2,          6,    8);
+                case 3 -> List.of(         3, 4, 5, 6, 7, 8);
+                case 4 -> List.of(            4,       7, 8);
+                case 5 -> List.of(               5, 6, 7, 8);
+                case 6 -> List.of(                  6,    8);
+                case 7 -> List.of(                     7, 8);
+                case 8 -> List.of(                        8);
+                // CHECKSTYLE ON: ParenPad
+                default -> throw new AssertionError();
+                };
+                final boolean expected = within.contains(j);
+                boolean actual = a.isWithinBounds(null, b);
+                Assert.assertEquals(actual, expected, "i=" + i + ", j=" + j + ", within=" + within);
+            }
+        }
+    }
 }

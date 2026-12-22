@@ -3144,7 +3144,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** permazen-util declares com.google.guava:guava with <scope>provided</scope> (the only module in the repository to do so; all other Guava-using modules use default compile scope). However, permazen-util unconditionally calls Guava classes at runtime across nearly all of its public classes (e.g. ByteData, ByteUtil, Bounds, LongEncoder, UnsignedIntEncoder, ApplicationClassLoader, AbstractNavigableSet, AbstractNavigableMap, ConvertedNavigableSet, ConvertedNavigableMap, NavigableSets, Tuples, TypeTokens using Preconditions, Converter, Iterators, Lists, MapMaker, TypeToken, etc.). Any external consumer depending directly on io.permazen:permazen-util without manually declaring Guava will fail at runtime with NoClassDefFoundError (e.g. com/google/common/base/Preconditions). This went undetected in reactor builds only because sibling modules declare Guava with compile scope.
 - **Suggested Fix:** Remove <scope>provided</scope> from the com.google.guava:guava dependency in permazen-util/pom.xml so Guava is exported as a required compile/runtime dependency.
 
-#### 15. [Medium] Bounds.isWithinBounds(Comparator, Bounds) ignores missing bounds and cross-bound checks
+#### 15. [Medium] Bounds.isWithinBounds(Comparator, Bounds) ignores missing bounds and cross-bound checks ✅
 
 - **Severity:** Medium
 - **Category:** Logic Bug

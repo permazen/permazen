@@ -258,13 +258,15 @@ public class Bounds<T> {
         Preconditions.checkArgument(other != null, "null other");
 
         // Check lower bound, if any
-        if (other.lowerBoundType != BoundType.NONE
-          && !this.isWithinBound(comparator, other.lowerBound, other.lowerBoundType.isInclusive(), false))
+        if (this.lowerBoundType != BoundType.NONE
+          && (other.lowerBoundType == BoundType.NONE
+           || !this.isWithinBound(comparator, other.lowerBound, other.lowerBoundType.isInclusive(), false)))
             return false;
 
         // Check upper bound, if any
-        if (other.upperBoundType != BoundType.NONE
-          && !this.isWithinBound(comparator, other.upperBound, other.upperBoundType.isInclusive(), true))
+        if (this.upperBoundType != BoundType.NONE
+          && (other.upperBoundType == BoundType.NONE
+           || !this.isWithinBound(comparator, other.upperBound, other.upperBoundType.isInclusive(), true)))
             return false;
 
         // OK
