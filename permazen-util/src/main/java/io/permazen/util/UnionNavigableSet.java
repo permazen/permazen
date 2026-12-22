@@ -6,10 +6,11 @@
 package io.permazen.util;
 
 import com.google.common.collect.Iterators;
-import com.google.common.collect.Lists;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.NavigableSet;
 
@@ -65,9 +66,30 @@ class UnionNavigableSet<E> extends AbstractMultiNavigableSet<E> {
 
     @Override
     public CloseableIterator<E> iterator() {
+
+        // Get the common comparator
         final Comparator<? super E> comparator = this.getComparator(false);
-        return new UniqueIterator<E>(
-          Iterators.mergeSorted(Lists.transform(this.list, NavigableSet::iterator), comparator),
-          comparator);
+
+        // Get the iterators for each set
+        final ArrayList<Iterator<E>> iterators = new ArrayList<>(this.list.size());
+        for (NavigableSet<E> set : this.list)
+            iterators.add(set.iterator());
+
+        // Create a closer for them
+        final AutoCloseable closer = () -> {
+            for (Iterator<E> iterator : iterators) {
+                if (iterator instanceof CloseableIterator<?> closeable)
+                    closeable.close();
+            }
+        };
+
+        // Create a merged iterator
+        final Iterator<E> mergedIterator = Iterators.mergeSorted(iterators, comparator);
+
+        // Wrap it so when closed it will close the iterators in the list
+        final CloseableIterator<E> closeableMergedIterator = CloseableIterator.wrap(mergedIterator, closer);
+
+        // Squeeze out duplicates
+        return new UniqueIterator<E>(closeableMergedIterator, comparator);
     }
 }

@@ -3120,7 +3120,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** NavigableSetPager.readCurrentPage() iterates over `anchorSet` using an enhanced for-loop (`for (E item : anchorSet)`) and executes `break` as soon as `page.size() >= this.pageSize`. When paging over a database-backed AbstractNavigableSet (whose iterator() returns a CloseableIterator holding a KVStore/RocksDB cursor), breaking early leaves the CloseableIterator unclosed on every non-final page read. Additionally, when `this.filter != null`, lines 337-350 compute `dataBefore` and `dataAfter` using `!set.headSet(...).isEmpty()` / `!set.tailSet(...).isEmpty()` without applying `this.filter`, causing hasPrevPage()/hasNextPage() to report true even when no remaining elements match the filter.
 - **Suggested Fix:** Iterate using `try (CloseableIterator<E> i = CloseableIterator.wrap(anchorSet.iterator()))` so the iterator is always closed on break or exception. When `this.filter != null`, test whether at least one filtered item exists in the head/tail set (also with try-with-resources).
 
-#### 12. [High] UnionNavigableSet.iterator() leaks all underlying CloseableIterators
+#### 12. [High] UnionNavigableSet.iterator() leaks all underlying CloseableIterators ✅
 
 - **Severity:** High
 - **Category:** Resource Leak
