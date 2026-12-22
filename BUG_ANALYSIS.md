@@ -3128,7 +3128,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** UnionNavigableSet.iterator() passes `Iterators.mergeSorted(Lists.transform(this.list, NavigableSet::iterator), comparator)` to UniqueIterator. Iterators.mergeSorted() eagerly opens an iterator on every constituent NavigableSet in this.list and returns a Guava MergingIterator that does not implement CloseableIterator or AutoCloseable. UniqueIterator.close() only checks `if (this.inner instanceof CloseableIterator)`, which is always false for MergingIterator. Consequently, closing the CloseableIterator returned by UnionNavigableSet.iterator() never closes any of the underlying CloseableIterators, leaking all database/KVStore iterators (and also leaking already-opened iterators if an exception occurs while opening a later set's iterator).
 - **Suggested Fix:** Open the underlying iterators into a list (closing any already-opened iterators if an exception occurs), pass them to Iterators.mergeSorted(), and wrap the merged iterator with a CloseableIterator whose close() closes every underlying CloseableIterator before passing it to UniqueIterator.
 
-#### 13. [High] UniqueIterator(Iterator) and null comparator unconditionally throw IllegalArgumentException
+#### 13. [High] UniqueIterator(Iterator) and null comparator unconditionally throw IllegalArgumentException ✅
 
 - **Severity:** High
 - **Category:** Logic Bug

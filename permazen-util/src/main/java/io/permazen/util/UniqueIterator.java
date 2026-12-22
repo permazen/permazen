@@ -49,7 +49,6 @@ public class UniqueIterator<E> implements CloseableIterator<E> {
      */
     public UniqueIterator(Iterator<? extends E> iterator, Comparator<? super E> comparator) {
         Preconditions.checkArgument(iterator != null, "null iterator");
-        Preconditions.checkArgument(comparator != null, "null comparator");
         this.inner = iterator;
         this.iterator = Iterators.<E>peekingIterator(this.inner);
         this.comparator = comparator;
