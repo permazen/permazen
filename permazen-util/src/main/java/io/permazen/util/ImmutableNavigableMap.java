@@ -420,7 +420,7 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
         default:
             throw new RuntimeException("internal error");
         }
-        final int newMaxIndex;
+        int newMaxIndex;
         switch (maxBoundType) {
         case INCLUSIVE:
             newMaxIndex = this.findNearby(maxBound, 0, 1);
@@ -434,6 +434,10 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
         default:
             throw new RuntimeException("internal error");
         }
+
+        // Allow for the case where bounds are both "x" and both EXCLUSIVE
+        if (newMaxIndex < newMinIndex)
+            newMaxIndex = newMinIndex;
 
         // Create new instance
         if (reverse) {

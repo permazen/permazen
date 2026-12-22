@@ -3168,7 +3168,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ConvertedMapEntry extends AbstractMap.SimpleEntry and snapshots the initial converted key/value into SimpleEntry's private fields, while overriding getKey()/getValue()/setValue() to delegate live to `this.wentry`. However, AbstractMap.SimpleEntry.equals(), hashCode(), and toString() read SimpleEntry's private `key` and `value` fields directly rather than calling getKey()/getValue(), and ConvertedMapEntry.setValue() does not update SimpleEntry's field (nor can SimpleEntry reflect external map updates). After calling `entry.setValue(newVal)`, `entry.getValue()` returns `newVal` while `entry.equals()`, `entry.hashCode()`, and `entry.toString()` continue using the stale old value.
 - **Suggested Fix:** Implement Map.Entry<K, V> directly (or override equals(), hashCode(), and toString() on ConvertedMapEntry) using this.getKey() and this.getValue() per the Map.Entry contract.
 
-#### 18. [Medium] ImmutableNavigableSet.subSet(x, false, x, false) and ImmutableNavigableMap.subMap(x, false, x, false) throw IllegalArgumentException when x is present
+#### 18. [Medium] ImmutableNavigableSet.subSet(x, false, x, false) and ImmutableNavigableMap.subMap(x, false, x, false) throw IllegalArgumentException when x is present ✅
 
 - **Severity:** Medium
 - **Category:** Logic Bug

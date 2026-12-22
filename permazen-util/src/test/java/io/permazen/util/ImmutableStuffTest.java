@@ -98,4 +98,17 @@ public class ImmutableStuffTest extends TestSupport {
           new AbstractMap.SimpleEntry<>(45, obj45),
           new AbstractMap.SimpleEntry<>(-1, objM1)));
     }
+
+    @Test
+    public void testEmptyBounds() {
+
+        // Set.subSet()
+        final NavigableSet<Integer> set1 = new ImmutableNavigableSet<>(new Integer[] { 1, 2, 3 }, null);
+        final NavigableSet<Integer> set2 = set1.subSet(2, false, 2, false);
+
+        // Map.subMap
+        final NavigableMap<Integer, Object> map1 = new ImmutableNavigableMap<>(
+          new Integer[] { 1, 2, 3 }, new Object[] { new Object(), new Object(), new Object() }, null);
+        final NavigableMap<Integer, Object> map2 = map1.subMap(2, false, 2, false);
+    }
 }
