@@ -3184,7 +3184,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** When NavigableSets.intersection() is called with an empty collection or zero arguments, it returns `new IntersectionNavigableSet<>(emptyList)`. Its iterator() is empty (`isEmpty() == true`, `size() == 0`), yet `IntersectionNavigableSet.contains(Object)` loops over `this.list` (0 iterations) and returns `true` for every possible object (including null and arbitrary types), violating the Set contract (`contains(x)` is true for an empty set).
 - **Suggested Fix:** Return `new EmptyNavigableSet<>(null)` in NavigableSets.intersection() when `sets.isEmpty()`, and return `false` in IntersectionNavigableSet.contains() when `this.list.isEmpty()`.
 
-#### 20. [Medium] LongEncoder.read() silently overflows/underflows out-of-range 9-byte encodings and skip(Reader) ignores truncation
+#### 20. [Medium] LongEncoder.read() silently overflows/underflows out-of-range 9-byte encodings and skip(Reader) ignores truncation ✅
 
 - **Severity:** Medium
 - **Category:** Encoding/Ordering Bug

@@ -47,6 +47,18 @@ public class LongEncoderTest extends TestSupport {
         Assert.assertEquals(actual.size(), LongEncoder.decodeLength(actual.ubyteAt(0)));
     }
 
+    @Test(dataProvider = "encodings")
+    public void testTruncation(long value, String string) {
+        ByteData data = ByteData.fromHex(string);
+        data = data.substring(0, data.size() - 1);
+        try {
+            LongEncoder.skip(data.newReader());
+            throw new AssertionError("expected exception for \"" + string + "\"");
+        } catch (IndexOutOfBoundsException e) {
+            this.log.info("got expected for \"" + string + "\"" + e);
+        }
+    }
+
     @Test(dataProvider = "lengths")
     public void testLongEncodeLength(long value, int expected) {
         final int actual = LongEncoder.encodeLength(value);
@@ -186,6 +198,54 @@ public class LongEncoderTest extends TestSupport {
             { 0x000000007fffffffL, "fa7fffff87" },
             { 0x7f00000000000000L - LongEncoder.POSITIVE_ADJUST, "fe7f00000000000000" },
             { 0x7fffffffffffffffL, "fe7fffffffffffff87" },
+        };
+    }
+
+    @Test(dataProvider = "overflows")
+    public void testOverflow(String hex) {
+        try {
+            LongEncoder.decode(ByteData.fromHex(hex));
+            throw new AssertionError("expected exception for \"" + hex + "\"");
+        } catch (IllegalArgumentException e) {
+            this.log.info("got expected for \"" + hex + "\"" + e);
+        }
+    }
+
+    @DataProvider(name = "overflows")
+    public String[][] genOverflows() {
+        return new String[][] {
+
+            // too small
+            { "000000000000000000" },
+            { "00ffffffffffffffff" },
+            { "010000000000000000" },
+            { "010000000000000001" },
+            { "011000000000000000" },
+            { "011000000000000001" },
+            { "011fffffffffffffff" },
+            { "017000000000000000" },
+            { "017000000000000001" },
+            { "017fffffffffffffff" },
+            { "018000000000000000" },
+            { "018000000000000001" },
+            { "018000000000000075" },
+
+            // too big
+            { "fe7fffffffffffff88" },
+            { "fe7ffffffffffffff0" },
+            { "fe7fffffffffffffff" },
+            { "fe8000000000000000" },
+            { "fe8000000000000001" },
+            { "fe8fffffffffffffff" },
+            { "fe9000000000000000" },
+            { "fea000000000000000" },
+            { "fed000000000000000" },
+            { "fef000000000000000" },
+            { "feffffffffffffffff" },
+            { "ff0000000000000000" },
+            { "ff0000000000000001" },
+            { "ffffffffffffffffff" }
+
         };
     }
 

@@ -544,7 +544,10 @@ public final class LongEncoder {
                 long value = ~0L;
                 while (first++ < MIN_SINGLE_BYTE_ENCODED)
                     value = (value << 8) | reader.readByte();
-                return value - NEGATIVE_ADJUST;
+                value -= NEGATIVE_ADJUST;
+                if (value >= MIN_SINGLE_BYTE_VALUE)
+                    throw new IllegalArgumentException("invalid encoded value");
+                return value;
             }
             if (first > MAX_SINGLE_BYTE_ENCODED) {
                 if (first == 0xff)
@@ -552,7 +555,10 @@ public final class LongEncoder {
                 long value = 0L;
                 while (first-- > MAX_SINGLE_BYTE_ENCODED)
                     value = (value << 8) | reader.readByte();
-                return value - POSITIVE_ADJUST;
+                value -= POSITIVE_ADJUST;
+                if (value <= MAX_SINGLE_BYTE_VALUE)
+                    throw new IllegalArgumentException("invalid encoded value");
+                return value;
             }
             return (byte)(first - ZERO_ADJUST);
         } catch (IndexOutOfBoundsException e) {
@@ -628,12 +634,13 @@ public final class LongEncoder {
      * @param reader input holding an encoded value
      * @throws IllegalArgumentException if the first byte is {@code 0xff}
      * @throws IllegalArgumentException if {@code reader} is null
+     * @throws IndexOutOfBoundsException if input is truncated
      */
     public static void skip(ByteData.Reader reader) {
         Preconditions.checkArgument(reader != null, "null reader");
         final int remain = LongEncoder.decodeLength(reader.readByte()) - 1;
         if (remain > 0)
-            reader.skip(remain);
+            reader.advance(remain);
     }
 
     /**
