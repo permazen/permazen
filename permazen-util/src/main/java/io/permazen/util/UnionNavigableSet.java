@@ -46,6 +46,15 @@ class UnionNavigableSet<E> extends AbstractMultiNavigableSet<E> {
     }
 
     @Override
+    public boolean isEmpty() {
+        for (NavigableSet<E> set : this.list) {
+            if (!set.isEmpty())
+                return false;
+        }
+        return true;
+    }
+
+    @Override
     public boolean contains(Object obj) {
         for (NavigableSet<E> set : this.list) {
             if (set.contains(obj))
