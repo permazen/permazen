@@ -131,8 +131,13 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
         this.maxIndex = maxIndex;
         this.comparator = comparator;
         this.actualComparator = NavigableSets.comparatorOrNatural(this.comparator);
-        for (int i = minIndex + 1; i < maxIndex; i++)
+        assert this.checkSorted();
+    }
+
+    private boolean checkSorted() {
+        for (int i = this.minIndex + 1; i < this.maxIndex; i++)
             assert this.actualComparator.compare(this.keys[i - 1], this.keys[i]) < 0;
+        return true;
     }
 
 // Extra Methods
