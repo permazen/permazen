@@ -531,9 +531,12 @@ public final class ByteData implements Comparable<ByteData> {
      */
     @Override
     public int hashCode() {
-        if (this.hash == 0)
-            this.hash = this.computeHashCode();
-        return this.hash;
+        int value = this.hash;
+        if (value == 0) {
+            value = this.computeHashCode();
+            this.hash = value;
+        }
+        return value;
     }
 
     private int computeHashCode() {

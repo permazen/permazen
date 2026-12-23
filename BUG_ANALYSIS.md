@@ -3240,7 +3240,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ByteData.newReader(int) (line 240), ByteData.substring(int) (line 353), and ByteData.Writer.truncate(int) (line 694) all document `@throws IndexOutOfBoundsException` in their Javadoc (matching sibling methods like substring(int, int) and Reader.advance(int)), but use `Preconditions.checkArgument(...)`, which throws `IllegalArgumentException` instead.
 - **Suggested Fix:** Use explicit bounds checks throwing `IndexOutOfBoundsException` (note that `size` itself is valid in all three methods, so `if (idx < 0 || idx > size) throw new IndexOutOfBoundsException(...)` avoids overflow with `Objects.checkIndex(idx, size + 1)`) to match the documented API contract and sibling methods.
 
-#### 27. [Low] ByteData.hashCode() performs unsynchronized double-read of non-volatile hash field
+#### 27. [Low] ByteData.hashCode() performs unsynchronized double-read of non-volatile hash field ✅
 
 - **Severity:** Low
 - **Category:** Concurrency/Race Condition
