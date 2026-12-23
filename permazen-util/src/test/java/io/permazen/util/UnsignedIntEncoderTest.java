@@ -89,6 +89,29 @@ public class UnsignedIntEncoderTest extends TestSupport {
         return values.toArray(new String[values.size()][]);
     }
 
+    @Test(dataProvider = "randomValidEncodings")
+    public void testTruncation(String string) {
+        ByteData data = ByteData.fromHex(string);
+        data = data.substring(0, data.size() - 1);
+        try {
+            UnsignedIntEncoder.skip(data.newReader());
+            throw new AssertionError("expected exception for \"" + string + "\"");
+        } catch (IndexOutOfBoundsException e) {
+            this.log.info("encodings: got expected [" + e + "] for \"" + string + "\"");
+        }
+    }
+
+    @DataProvider(name = "randomValidEncodings")
+    public String[][] genRandomValidEncodings() {
+        final ArrayList<String[]> values = new ArrayList<>();
+        for (int i = 0; i < 1000; i++) {
+            final int value = this.random.nextInt() & 0x7fffffff;
+            final ByteData encoded = UnsignedIntEncoder.encode(value);
+            values.add(new String[] { encoded.toHex() });
+        }
+        return values.toArray(new String[values.size()][]);
+    }
+
     @Test(dataProvider = "invalids")
     public void testInvalid(String hex) {
         try {

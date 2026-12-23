@@ -284,12 +284,14 @@ public final class UnsignedIntEncoder {
      *
      * @param reader input holding an encoded value
      * @throws IllegalArgumentException if {@code reader} is null
+     * @throws IllegalArgumentException if an invalid encoding is encountered
      */
     public static void skip(ByteData.Reader reader) {
         Preconditions.checkArgument(reader != null, "null reader");
         final int first = reader.readByte();
-        if (first >= MIN_MULTI_BYTE_VALUE)
-            reader.skip(first - MIN_MULTI_BYTE_VALUE + 1);
+        final int length = UnsignedIntEncoder.decodeLength(first);
+        if (length > 1)
+            reader.advance(length - 1);
     }
 
     /**
@@ -297,6 +299,7 @@ public final class UnsignedIntEncoder {
      *
      * @param input input stream containing an encoded value
      * @throws IllegalArgumentException if {@code input} is null
+     * @throws IllegalArgumentException if an invalid encoding is encountered
      * @throws EOFException if there are not enough bytes
      * @throws IOException if an I/O error occurs
      */
@@ -305,8 +308,9 @@ public final class UnsignedIntEncoder {
         final int first = input.read();
         if (first == -1)
             throw new EOFException();
-        if (first >= MIN_MULTI_BYTE_VALUE)
-            input.skipNBytes(first - MIN_MULTI_BYTE_VALUE + 1);
+        final int length = UnsignedIntEncoder.decodeLength(first);
+        if (length > 1)
+            input.skipNBytes(length - 1);
     }
 
     /**

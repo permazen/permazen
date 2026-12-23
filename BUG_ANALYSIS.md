@@ -3216,7 +3216,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** In UnsignedIntEncoder.read(ByteData.Reader), the 5-byte 0xfe branch checks overflow using `if (value + MIN_MULTI_BYTE_VALUE < 0)`. Because MIN_MULTI_BYTE_VALUE is 0xfb (251), any 4-byte payload in the range 0xffffff05..0xffffffff (signed -251..-1, representing unsigned values far exceeding Integer.MAX_VALUE) wraps around 32-bit signed arithmetic when 251 is added, producing a non-negative result in 0..250 and bypassing the check. For example, UnsignedIntEncoder.decode(ByteData.fromHex("feffffff05")) silently returns 0 and decode(ByteData.fromHex("feffffffff")) silently returns 250 instead of throwing IllegalArgumentException, breaking sort-order preservation and decoding uniqueness on malformed inputs.
 - **Suggested Fix:** Check `if (value < 0 || value + MIN_MULTI_BYTE_VALUE < 0)` (or `if (Integer.compareUnsigned(value, Integer.MAX_VALUE - MIN_MULTI_BYTE_VALUE) > 0)`) before returning `value + MIN_MULTI_BYTE_VALUE`.
 
-#### 24. [Medium] UnsignedIntEncoder.skip() accepts illegal 0xff prefix and silently ignores truncated ByteData.Reader input
+#### 24. [Medium] UnsignedIntEncoder.skip() accepts illegal 0xff prefix and silently ignores truncated ByteData.Reader input ✅
 
 - **Severity:** Medium
 - **Category:** Encoding/Ordering Bug
