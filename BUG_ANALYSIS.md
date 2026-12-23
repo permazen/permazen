@@ -3232,7 +3232,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** XMLUtil.isValidNameStart(int) checks `(codepoint >= 0x0d7f && codepoint <= 0x1fff)` on line 76 instead of the XML 1.0 NameStartChar range `[#x37F-#x1FFF]`. Because of this single-hex-digit typo (`0x0d7f` instead of `0x037f`), all 2,560 Unicode code points from U+037F through U+0D7E—including Greek, Cyrillic, Armenian, Hebrew, Arabic, Devanagari, Bengali, Tamil, and other scripts—are falsely rejected as invalid XML name characters by isValidNameStart(), isValidNamePart(), isValidName(), and AbstractXMLStreaming.validateQName(). Additionally, XMLUtil.isValidName("") throws IllegalArgumentException("empty name") on line 44 instead of returning false as implied by its Javadoc.
 - **Suggested Fix:** Fix `0x0d7f` to `0x037f` on line 76, and return `false` for empty strings in `isValidName()` (or document the exception).
 
-#### 26. [Low] ByteData.newReader(int), substring(int), and Writer.truncate(int) throw IllegalArgumentException instead of documented IndexOutOfBoundsException
+#### 26. [Low] ByteData.newReader(int), substring(int), and Writer.truncate(int) throw IllegalArgumentException instead of documented IndexOutOfBoundsException ✅
 
 - **Severity:** Low
 - **Category:** API Contract Violation

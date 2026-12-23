@@ -237,7 +237,7 @@ public final class ByteData implements Comparable<ByteData> {
      * @throws IndexOutOfBoundsException if {@code off} is invalid
      */
     public Reader newReader(int off) {
-        Preconditions.checkArgument(off >= 0 && off <= this.size(), "invalid offset");
+        ByteData.checkIndex(off, this.size(), "off");
         return new Reader(this, this.min + off, this.max);
     }
 
@@ -304,7 +304,7 @@ public final class ByteData implements Comparable<ByteData> {
      * @throws IndexOutOfBoundsException if {@code index} is invalid
      */
     public byte byteAt(int index) {
-        Objects.checkIndex(index, this.max - this.min);
+        ByteData.checkIndex(index, this.size(), "index");
         return this.data[this.min + index];
     }
 
@@ -350,7 +350,7 @@ public final class ByteData implements Comparable<ByteData> {
         final int size = this.max - this.min;
         if (beginIndex == size)
             return EMPTY;
-        Preconditions.checkArgument(beginIndex >= 0 && beginIndex <= size, "invalid beginIndex");
+        ByteData.checkIndex(beginIndex, size, "beginIndex");
         return new ByteData(this.data, this.min + beginIndex, this.max);
     }
 
@@ -550,6 +550,11 @@ public final class ByteData implements Comparable<ByteData> {
         return String.format("ByteData[size=%d,data=%s]", this.size(), this.toHex(MAX_TOSTRING_HEXBYTES));
     }
 
+    private static void checkIndex(int index, int maximum, String name) {
+        if (index < 0 || index > maximum)
+            throw new IndexOutOfBoundsException(String.format("invalid %s not in the range [0..%d]", name, maximum));
+    }
+
 // Output
 
     /**
@@ -685,7 +690,7 @@ public final class ByteData implements Comparable<ByteData> {
          * @throws IndexOutOfBoundsException if {@code size} is negative or greater than this instance's current size
          */
         public synchronized void truncate(int size) {
-            Preconditions.checkArgument(size >= 0 && size <= this.size, "invalid size");
+            ByteData.checkIndex(size, this.size, "size");
             if ((this.size = size) == 0) {
                 this.buf = ByteData.EMPTY_BYTE_ARRAY;
                 this.numReadOnly = 0;
