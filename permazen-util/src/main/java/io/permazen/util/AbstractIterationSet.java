@@ -92,8 +92,8 @@ public abstract class AbstractIterationSet<E> extends AbstractSet<E> {
                 i1.next();
             }
         } finally {
-            if (i2 instanceof CloseableIterator)
-                ((CloseableIterator<?>)i2).close();
+            if (i2 instanceof CloseableIterator<?> closeable)
+                closeable.close();
         }
     }
 

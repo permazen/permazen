@@ -81,7 +81,7 @@ public class UniqueIterator<E> implements CloseableIterator<E> {
 
     @Override
     public void close() {
-        if (this.inner instanceof CloseableIterator)
-            ((CloseableIterator<? extends E>)this.inner).close();
+        if (this.inner instanceof CloseableIterator<? extends E> closeable)
+            closeable.close();
     }
 }

@@ -84,8 +84,8 @@ class DifferenceNavigableSet<E> extends AbstractMultiNavigableSet<E> {
 
         @Override
         public void close() {
-            if (this.iter1 instanceof CloseableIterator)
-                ((CloseableIterator<E>)this.iter1).close();
+            if (this.iter1 instanceof CloseableIterator<E> closeable)
+                closeable.close();
         }
     }
 }

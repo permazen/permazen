@@ -74,9 +74,8 @@ public class ConvertedSet<E, W> extends AbstractIterationSet<E> {
     public CloseableIterator<E> iterator() {
         final Iterator<W> wrappedIterator = this.set.iterator();
         final Iterator<E> convertedIterator = Iterators.transform(wrappedIterator, this.converter.reverse());
-        return wrappedIterator instanceof CloseableIterator ?
-          CloseableIterator.wrap(convertedIterator, (CloseableIterator<W>)wrappedIterator) :
-          CloseableIterator.wrap(convertedIterator);
+        return wrappedIterator instanceof CloseableIterator<W> closeable ?
+          CloseableIterator.wrap(convertedIterator, closeable) : CloseableIterator.wrap(convertedIterator);
     }
 
     @Override

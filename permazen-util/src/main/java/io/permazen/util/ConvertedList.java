@@ -153,9 +153,8 @@ public class ConvertedList<E, W> extends AbstractList<E> {
     public CloseableIterator<E> iterator() {
         final Iterator<W> wrappedIterator = this.list.iterator();
         final Iterator<E> convertedIterator = Iterators.transform(wrappedIterator, this.converter.reverse());
-        return wrappedIterator instanceof CloseableIterator ?
-          CloseableIterator.wrap(convertedIterator, (CloseableIterator<W>)wrappedIterator) :
-          CloseableIterator.wrap(convertedIterator);
+        return wrappedIterator instanceof CloseableIterator<W> closeable ?
+          CloseableIterator.wrap(convertedIterator, closeable) : CloseableIterator.wrap(convertedIterator);
     }
 
     @Override

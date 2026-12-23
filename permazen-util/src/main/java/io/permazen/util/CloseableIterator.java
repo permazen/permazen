@@ -44,8 +44,8 @@ public interface CloseableIterator<E> extends Iterator<E>, Closeable {
     static <E> CloseableIterator<E> wrap(final Iterator<E> iterator) {
         if (iterator == null)
             return null;
-        if (iterator instanceof CloseableIterator)
-            return (CloseableIterator<E>)iterator;
+        if (iterator instanceof CloseableIterator<E> closeable)
+            return closeable;
         return new CloseableIteratorWrapper<>(iterator, iterator instanceof AutoCloseable ? (AutoCloseable)iterator : null);
     }
 
