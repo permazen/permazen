@@ -21,6 +21,8 @@ import java.util.Objects;
  */
 public class Bounds<T> {
 
+    private static final Bounds<Void> FULL = new Bounds<>();
+
     private final T lowerBound;
     private final T upperBound;
     private final BoundType lowerBoundType;
@@ -28,6 +30,8 @@ public class Bounds<T> {
 
     /**
      * Convenience constructor to create an unbounded instance, i.e., having neither upper nor lower bounds.
+     *
+     * @see #full
      */
     public Bounds() {
         this(null, BoundType.NONE, null, BoundType.NONE);
@@ -393,6 +397,16 @@ public class Bounds<T> {
     }
 
 // Static Methods
+
+    /**
+     * Create a "full range" instance with no lower or upper bounds.
+     *
+     * @return empty bounds
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> Bounds<T> full() {
+        return (Bounds<T>)Bounds.FULL;
+    }
 
     /**
      * Create an instance with bounds that allow only the given value.

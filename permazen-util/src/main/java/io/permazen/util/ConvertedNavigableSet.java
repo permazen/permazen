@@ -39,7 +39,7 @@ public class ConvertedNavigableSet<E, W> extends AbstractNavigableSet<E> {
      * @throws IllegalArgumentException if either parameter is null
      */
     public ConvertedNavigableSet(NavigableSet<W> set, Converter<E, W> converter) {
-        this(set, converter, new Bounds<>());
+        this(set, converter, Bounds.full());
     }
 
     /**

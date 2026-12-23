@@ -97,7 +97,7 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
      * @throws IllegalArgumentException if {@code keys} and {@code vals} have different lengths
      */
     public ImmutableNavigableMap(K[] keys, V[] vals, Comparator<? super K> comparator) {
-        this(new Bounds<>(), checkNull(keys), checkNull(vals), 0, Math.min(keys.length, vals.length), comparator);
+        this(Bounds.full(), checkNull(keys), checkNull(vals), 0, Math.min(keys.length, vals.length), comparator);
     }
 
     /**
@@ -113,7 +113,7 @@ public class ImmutableNavigableMap<K, V> extends AbstractNavigableMap<K, V> impl
      * @throws IllegalArgumentException if {@code minIndex > maxIndex}
      */
     public ImmutableNavigableMap(K[] keys, V[] vals, int minIndex, int maxIndex, Comparator<? super K> comparator) {
-        this(new Bounds<>(), keys, vals, minIndex, maxIndex, comparator);
+        this(Bounds.full(), keys, vals, minIndex, maxIndex, comparator);
     }
 
     @SuppressWarnings("unchecked")

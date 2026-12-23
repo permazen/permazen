@@ -39,7 +39,7 @@ final class ObjTypeSet extends EncodingSet<ObjId> {
      */
     ObjTypeSet(Transaction tx) {
         super(tx.kvt, Encodings.OBJ_ID, true, false, ByteData.empty(),
-          null, tx.getSchemaBundle().getObjTypesKeyRanges(), new Bounds<>());
+          null, tx.getSchemaBundle().getObjTypesKeyRanges(), Bounds.full());
         this.tx = tx;
     }
 

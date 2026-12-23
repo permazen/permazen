@@ -42,7 +42,7 @@ public class ConvertedNavigableMap<K, V, WK, WV> extends AbstractNavigableMap<K,
      * @throws IllegalArgumentException if any parameter is null
      */
     public ConvertedNavigableMap(NavigableMap<WK, WV> map, Converter<K, WK> keyConverter, Converter<V, WV> valueConverter) {
-        this(map, keyConverter, valueConverter, new Bounds<>());
+        this(map, keyConverter, valueConverter, Bounds.full());
     }
 
     /**

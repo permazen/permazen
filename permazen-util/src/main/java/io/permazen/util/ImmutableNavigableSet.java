@@ -70,7 +70,7 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
      * @throws IllegalArgumentException if {@code elems} is null
      */
     public ImmutableNavigableSet(E[] elems, Comparator<? super E> comparator) {
-        this(new Bounds<>(), checkNull(elems), 0, elems.length, comparator);
+        this(Bounds.full(), checkNull(elems), 0, elems.length, comparator);
     }
 
     /**
@@ -85,7 +85,7 @@ public class ImmutableNavigableSet<E> extends AbstractNavigableSet<E> {
      * @throws IllegalArgumentException if {@code minIndex > maxIndex}
      */
     public ImmutableNavigableSet(E[] elems, int minIndex, int maxIndex, Comparator<? super E> comparator) {
-        this(new Bounds<>(), elems, minIndex, maxIndex, comparator);
+        this(Bounds.full(), elems, minIndex, maxIndex, comparator);
     }
 
     @SuppressWarnings("unchecked")

@@ -28,7 +28,7 @@ class SingletonNavigableSet<E> extends AbstractNavigableSet<E> {
      *  {@code value}'s class has no natural ordering (i.e., does not implement {@link Comparable})
      */
     SingletonNavigableSet(Comparator<? super E> comparator, E value) {
-        this(comparator, value, new Bounds<>());
+        this(comparator, value, Bounds.full());
     }
 
     /**

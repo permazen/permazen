@@ -173,7 +173,7 @@ public abstract class AbstractKVNavigableMap<K, V> extends AbstractNavigableMap<
      * @throws IllegalArgumentException if {@code kv} is null
      */
     protected AbstractKVNavigableMap(KVStore kv, boolean prefixMode, KeyRange keyRange) {
-        this(kv, prefixMode, false, keyRange, null, new Bounds<>());
+        this(kv, prefixMode, false, keyRange, null, Bounds.full());
     }
 
     /**

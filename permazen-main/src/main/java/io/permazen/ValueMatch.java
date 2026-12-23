@@ -50,7 +50,7 @@ final class ValueMatch<T> {
         for (ValueRange range : values.ranges()) {
 
             // Build bounds
-            Bounds<T> bounds = new Bounds<>();
+            Bounds<T> bounds = Bounds.full();
             if (!range.min().isEmpty()) {
                 bounds = bounds.withLowerBound(this.parseValue(range.min()),
                   range.inclusiveMin() ? BoundType.INCLUSIVE : BoundType.EXCLUSIVE);

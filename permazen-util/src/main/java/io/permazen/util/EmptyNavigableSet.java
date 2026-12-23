@@ -20,7 +20,7 @@ class EmptyNavigableSet<E> extends AbstractNavigableSet<E> {
      * @param comparator comparator, or null for natural ordering
      */
     EmptyNavigableSet(Comparator<? super E> comparator) {
-        this(comparator, new Bounds<>());
+        this(comparator, Bounds.full());
     }
 
     /**

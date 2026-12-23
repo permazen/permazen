@@ -43,7 +43,7 @@ abstract class EncodingSet<E> extends AbstractKVNavigableSet<E> {
      * @throws IllegalArgumentException if {@code prefix} is null
      */
     EncodingSet(KVStore kv, Encoding<E> encoding, boolean prefixMode, ByteData prefix) {
-        this(kv, encoding, prefixMode, false, prefix, KeyRange.forPrefix(prefix), null, new Bounds<>());
+        this(kv, encoding, prefixMode, false, prefix, KeyRange.forPrefix(prefix), null, Bounds.full());
     }
 
     /**

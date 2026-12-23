@@ -44,7 +44,7 @@ abstract class EncodingMap<K, V> extends AbstractKVNavigableMap<K, V> {
      * @throws IllegalArgumentException if {@code prefix} is null
      */
     EncodingMap(KVStore kv, Encoding<K> keyEncoding, boolean prefixMode, ByteData prefix) {
-        this(kv, keyEncoding, prefixMode, false, prefix, KeyRange.forPrefix(prefix), null, new Bounds<>());
+        this(kv, keyEncoding, prefixMode, false, prefix, KeyRange.forPrefix(prefix), null, Bounds.full());
     }
 
     /**

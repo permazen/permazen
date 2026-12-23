@@ -34,7 +34,7 @@ abstract class AbstractMultiNavigableSet<E> extends AbstractNavigableSet<E> {
      * @throws IllegalArgumentException if the {@link NavigableSet}s in {@code sets} do not have equal {@link Comparator}s
      */
     protected AbstractMultiNavigableSet(Collection<? extends NavigableSet<E>> sets) {
-        this(sets, AbstractMultiNavigableSet.getComparator(sets), new Bounds<>());
+        this(sets, AbstractMultiNavigableSet.getComparator(sets), Bounds.full());
     }
 
     /**
