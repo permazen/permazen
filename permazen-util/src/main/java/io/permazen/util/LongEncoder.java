@@ -25,8 +25,8 @@ import java.util.Arrays;
  * <table class="striped">
  * <caption>Encoding Examples</caption>
  * <tr style="bgcolor:#ccffcc">
- *  <th>Value (decimal)</th>
  *  <th>Value (hex)</th>
+ *  <th>Value (decimal)</th>
  *  <th>Length</th>
  *  <th>Bytes</th>
  * </tr>
