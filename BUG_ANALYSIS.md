@@ -3248,7 +3248,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** ByteData is documented as thread-safe and immutable, yet ByteData.hashCode() reads the non-volatile `this.hash` field twice without caching it in a local variable (`if (this.hash == 0) this.hash = this.computeHashCode(); return this.hash;`). Under the Java Memory Model, a data race with another thread writing `this.hash` permits the first read to observe a non-zero value (skipping computeHashCode()) and the second read to observe the initial 0, causing hashCode() to return 0 instead of the true hash code.
 - **Suggested Fix:** Read `this.hash` once into a local variable (as in java.lang.String.hashCode()): `int h = this.hash; if (h == 0) { h = this.computeHashCode(); this.hash = h; } return h;`.
 
-#### 28. [Low] ParseContext.setIndex(int) omits documented bounds validation
+#### 28. [Low] ParseContext.setIndex(int) omits documented bounds validation ✅
 
 - **Severity:** Low
 - **Category:** API Contract Violation

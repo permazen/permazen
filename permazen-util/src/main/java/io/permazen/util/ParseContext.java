@@ -67,10 +67,11 @@ public class ParseContext implements Cloneable {
      * Set the current index into the original input string.
      *
      * @param index new parse position
-     * @throws IllegalArgumentException if {@code index} is greater than the original string length
+     * @throws IllegalArgumentException if {@code index} is invalid
      * @see #getIndex
      */
     public void setIndex(int index) {
+        Preconditions.checkArgument(index >= 0 && index <= this.input.length(), "invalid index");
         this.index = index;
     }
 
