@@ -3192,7 +3192,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** LongEncoder.read(ByteData.Reader) does not validate that 9-byte encodings (first byte 0x01 or 0xfe) stay within the signed 64-bit long range after applying NEGATIVE_ADJUST (118) or POSITIVE_ADJUST (-120). For example, `0x01 8000000000000000` (which sorts below Long.MIN_VALUE's encoding `0x01 8000000000000076`) silently underflows `value - 118` to `+9223372036854775690L`, and `0xfe 7fffffffffffff88` (which sorts above Long.MAX_VALUE's encoding `0xfe 7fffffffffffff87`) silently overflows `value + 120` to `Long.MIN_VALUE`, violating sort-order preservation. Additionally, LongEncoder.skip(ByteData.Reader) (line 636) calls `reader.skip(remain)` instead of `reader.advance(remain)`, silently accepting truncated input without throwing.
 - **Suggested Fix:** In read(ByteData.Reader), validate that for `first == 0x01` the decoded payload satisfies `value >= Long.MIN_VALUE + NEGATIVE_ADJUST && value < 0`, and for `first == 0xfe` satisfies `value >= 0 && value <= Long.MAX_VALUE + POSITIVE_ADJUST` (throwing IllegalArgumentException otherwise). In skip(ByteData.Reader), call `reader.advance(remain)`.
 
-#### 21. [Medium] NavigableSets.difference()/symmetricDifference() return null or mutable views on EmptyNavigableSet shortcuts
+#### 21. [Medium] NavigableSets.difference()/symmetricDifference() return null or mutable views on EmptyNavigableSet shortcuts ✅
 
 - **Severity:** Medium
 - **Category:** Logic Bug

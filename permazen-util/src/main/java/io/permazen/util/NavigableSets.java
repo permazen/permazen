@@ -9,8 +9,11 @@ import com.google.common.base.Preconditions;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 import java.util.NavigableSet;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -22,9 +25,10 @@ public final class NavigableSets {
     }
 
     /**
-     * Create a read-only view of the intersection of two or more {@link NavigableSet}s that have a consistent sort order.
-     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain Comparator#equals equal}
-     * (or else all null, for natural ordering).
+     * Create a read-only view of the intersection of {@link NavigableSet}s that have a consistent sort order.
+     *
+     * <p>
+     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain #commonComparator the same}.
      *
      * <p>
      * The returned intersection iterates efficiently: a complete iteration requires <i>O(N * M)</i> queries, where
@@ -38,15 +42,19 @@ public final class NavigableSets {
      */
     public static <E> NavigableSet<E> intersection(Collection<? extends NavigableSet<E>> sets) {
         Preconditions.checkArgument(sets != null, "null sets");
-        if (sets.isEmpty() || sets.stream().anyMatch(EmptyNavigableSet.class::isInstance))
+        if (sets.isEmpty())
             return new EmptyNavigableSet<>(null);
-        return new IntersectionNavigableSet<>(sets);
+        final Comparator<? super E> comparator = NavigableSets.commonComparator(sets);
+        if (sets.stream().anyMatch(EmptyNavigableSet.class::isInstance))
+            return new EmptyNavigableSet<>(comparator);
+        return new IntersectionNavigableSet<>(sets, comparator);
     }
 
     /**
-     * Create a read-only view of the intersection of two or more {@link NavigableSet}s that have a consistent sort order.
-     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain Comparator#equals equal}
-     * (or else all null, for natural ordering).
+     * Create a read-only view of the intersection of {@link NavigableSet}s that have a consistent sort order.
+     *
+     * <p>
+     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain #commonComparator the same}.
      *
      * <p>
      * The returned intersection iterates efficiently: a complete iteration takes time <i>O(N * M)</i> where
@@ -66,9 +74,40 @@ public final class NavigableSets {
     }
 
     /**
-     * Create a read-only view of the union of two or more {@link NavigableSet}s that have a consistent sort order.
-     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain Comparator#equals equal}
-     * (or else all null, for natural ordering).
+     * Create a read-only view of the union of {@link NavigableSet}s that have a consistent sort order.
+     *
+     * <p>
+     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain #commonComparator the same}.
+     *
+     * @param sets the sets to union
+     * @param <E> element type
+     * @return the union of all {@code sets}
+     * @throws IllegalArgumentException if the {@code sets} do not have equal {@link Comparator}s
+     * @throws IllegalArgumentException if {@code sets}, or any {@link NavigableSet} therein, is null
+     */
+    public static <E> NavigableSet<E> union(Collection<? extends NavigableSet<E>> sets) {
+        Preconditions.checkArgument(sets != null, "null sets");
+        if (sets.isEmpty())
+            return new EmptyNavigableSet<>(null);
+        final Comparator<? super E> comparator = NavigableSets.commonComparator(sets);
+        final List<? extends NavigableSet<E>> nonEmptySets = sets.stream()
+          .filter(set -> !(set instanceof EmptyNavigableSet))
+          .collect(Collectors.toList());
+        switch (nonEmptySets.size()) {
+        case 0:
+            return new EmptyNavigableSet<>(comparator);
+        case 1:
+            return Collections.unmodifiableNavigableSet(nonEmptySets.get(0));
+        default:
+            return new UnionNavigableSet<>(nonEmptySets, comparator);
+        }
+    }
+
+    /**
+     * Create a read-only view of the union of {@link NavigableSet}s that have a consistent sort order.
+     *
+     * <p>
+     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain #commonComparator the same}.
      *
      * @param sets the sets to union
      * @param <E> element type
@@ -84,29 +123,11 @@ public final class NavigableSets {
     }
 
     /**
-     * Create a read-only view of the union of two or more {@link NavigableSet}s that have a consistent sort order.
-     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain Comparator#equals equal}
-     * (or else all null, for natural ordering).
-     *
-     * @param sets the sets to union
-     * @param <E> element type
-     * @return the union of all {@code sets}
-     * @throws IllegalArgumentException if the {@code sets} do not have equal {@link Comparator}s
-     * @throws IllegalArgumentException if {@code sets}, or any {@link NavigableSet} therein, is null
-     */
-    public static <E> NavigableSet<E> union(Collection<? extends NavigableSet<E>> sets) {
-        Preconditions.checkArgument(sets != null, "null sets");
-        sets = sets.stream()
-          .filter(set -> !(set instanceof EmptyNavigableSet))
-          .collect(Collectors.toList());
-        return sets.isEmpty() ? new EmptyNavigableSet<>(null) : new UnionNavigableSet<>(sets);
-    }
-
-    /**
      * Create a read-only view of the difference of two {@link NavigableSet}s that have a consistent sort order.
      * That is, a set containing all elements contained in the first set but not the second.
-     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain Comparator#equals equal}
-     * (or else all null, for natural ordering).
+     *
+     * <p>
+     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain #commonComparator the same}.
      *
      * @param set1 original set
      * @param set2 set of elements to exclude from {@code set1}
@@ -116,16 +137,18 @@ public final class NavigableSets {
      * @throws IllegalArgumentException if either parameter is is null
      */
     public static <E> NavigableSet<E> difference(NavigableSet<E> set1, NavigableSet<E> set2) {
+        final Comparator<? super E> comparator = NavigableSets.commonComparator(Arrays.asList(set1, set2));
         if (set1 instanceof EmptyNavigableSet || set2 instanceof EmptyNavigableSet)
-            return set1;
-        return new DifferenceNavigableSet<>(set1, set2);
+            return Collections.unmodifiableNavigableSet(set1);
+        return new DifferenceNavigableSet<>(set1, set2, comparator);
     }
 
     /**
      * Create a read-only view of the symmetric difference of two {@link NavigableSet}s that have a consistent sort order.
      * That is, the set containing all elements contained in the first set or the second set, but not in both sets.
-     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain Comparator#equals equal}
-     * (or else all null, for natural ordering).
+     *
+     * <p>
+     * The {@linkplain NavigableSet#comparator Comparator}s of the sets must all be {@linkplain #commonComparator the same}.
      *
      * @param set1 first set
      * @param set2 second set
@@ -136,9 +159,9 @@ public final class NavigableSets {
      */
     public static <E> NavigableSet<E> symmetricDifference(NavigableSet<E> set1, NavigableSet<E> set2) {
         if (set1 instanceof EmptyNavigableSet)
-            return set2;
+            return Collections.unmodifiableNavigableSet(set2);
         if (set2 instanceof EmptyNavigableSet)
-            return set1;
+            return Collections.unmodifiableNavigableSet(set1);
         return NavigableSets.difference(NavigableSets.union(set1, set2), NavigableSets.intersection(set1, set2));
     }
 
@@ -217,5 +240,70 @@ public final class NavigableSets {
     @SuppressWarnings("unchecked")
     static <T> Comparator<T> comparatorOrNatural(Comparator<T> comparator) {
         return NavigableSets.getComparator(comparator, false);
+    }
+
+    /**
+     * Verify that the given sets all have the same (possibly null) {@link Comparator} and return it,
+     * or else throw an exception if the {@link Comparator}s differ.
+     *
+     * <p>
+     * Two (possibly null) {@link Comparator}s are considered the "same" if they are both null,
+     * equal according to {@link Object#equals}, or they both sort naturally, where the latter
+     * condition is determined by any of the following:
+     * <ul>
+     *  <li>The {@link Comparator} is null
+     *  <li>The {@link Comparator} is equal to the return value from {@link Comparator#naturalOrder}
+     *  <li>The {@link Comparator} implements {@link NaturalSortAware} and {@link NaturalSortAware#sortsNaturally sortsNaturally()}
+     * </ul>
+     *
+     * @param sets non-empty collection of {@link NavigableSet}
+     * @return the {@link Comparator} from the first set (possibly null)
+     * @throws IllegalArgumentException if the {@code sets} do not have equal {@link Comparator}s
+     * @throws IllegalArgumentException if {@code sets} is empty
+     * @throws IllegalArgumentException if {@code sets}, or any {@link NavigableSet} therein, is null
+     */
+    public static <E> Comparator<? super E> commonComparator(Collection<? extends NavigableSet<E>> sets) {
+
+        // Sanity check
+        Preconditions.checkArgument(sets != null, "null sets");
+
+        // Grab the first comparator and verify all the others are the same as it
+        try (CloseableIterator<? extends NavigableSet<E>> i = CloseableIterator.wrap(sets.iterator())) {
+            Comparator<? super E> comparator = null;
+            boolean haveComparator = false;
+            while (i.hasNext()) {
+                final NavigableSet<E> set = i.next();
+                Preconditions.checkArgument(set != null, "null set");
+                if (!haveComparator) {
+                    comparator = set.comparator();
+                    haveComparator = true;
+                } else if (!NavigableSets.sameComparator(comparator, set.comparator(), true)) {
+                    throw new IllegalArgumentException(String.format(
+                      "sets have unequal comparators: %s != %s", comparator, set.comparator()));
+                }
+            }
+            Preconditions.checkArgument(haveComparator, "empty sets");
+            return comparator;
+        }
+    }
+
+    // Try hard to find out if the two given comparators sort the same, where null means "sorts naturally"
+    private static boolean sameComparator(Comparator<?> c1, Comparator<?> c2, boolean tryReversed) {
+        if (Objects.equals(c1, c2))
+            return true;
+        if (NavigableSets.sortsNaturally(c1) && NavigableSets.sortsNaturally(c2))
+            return true;
+        if (tryReversed
+          && c1 != null
+          && c2 != null
+          && NavigableSets.sameComparator(c1.reversed(), c2.reversed(), false))
+            return true;
+        return false;
+    }
+
+    private static boolean sortsNaturally(Comparator<?> comparator) {
+        return comparator == null
+          || (comparator instanceof NaturalSortAware sortAware && sortAware.sortsNaturally())
+          || comparator.equals(Comparator.naturalOrder());
     }
 }

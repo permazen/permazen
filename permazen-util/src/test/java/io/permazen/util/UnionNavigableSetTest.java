@@ -74,7 +74,7 @@ public class UnionNavigableSetTest extends TestSupport {
 
     private void verifyUnion(List<NavigableSet<Integer>> sets) {
         final NavigableSet<Integer> expected = this.calculateUnion(sets);
-        final UnionNavigableSet<Integer> actual = new UnionNavigableSet<Integer>(sets);
+        final UnionNavigableSet<Integer> actual = new UnionNavigableSet<Integer>(sets, null);
         Assert.assertEquals(actual, expected);
         Assert.assertEquals(Sets.newTreeSet((Iterable<Integer>)actual), expected);
     }
@@ -83,5 +83,11 @@ public class UnionNavigableSetTest extends TestSupport {
         final TreeSet<Integer> unionSet = new TreeSet<>();
         sets.forEach(unionSet::addAll);
         return unionSet;
+    }
+
+    @Test
+    public void testEmptyUnion() {
+        final NavigableSet<Integer> set = NavigableSets.<Integer>intersection(List.of());
+        Assert.assertFalse(set.contains(3));
     }
 }

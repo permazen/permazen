@@ -19,12 +19,13 @@ import java.util.NoSuchElementException;
 class IntersectionNavigableSet<E> extends AbstractMultiNavigableSet<E> {
 
     /**
-     * Constructor.
+     * Constructor for when there are no bounds.
      *
      * @param sets the sets to intersect
+     * @param comparator common comparator
      */
-    IntersectionNavigableSet(Collection<? extends NavigableSet<E>> sets) {
-        super(sets);
+    IntersectionNavigableSet(Collection<? extends NavigableSet<E>> sets, Comparator<? super E> comparator) {
+        this(sets, comparator, Bounds.full());
     }
 
     /**
@@ -35,14 +36,15 @@ class IntersectionNavigableSet<E> extends AbstractMultiNavigableSet<E> {
      * @param bounds range restriction
      * @throws IllegalArgumentException if {@code bounds} is null
      */
-    protected IntersectionNavigableSet(Collection<? extends NavigableSet<E>> sets,
-      Comparator<? super E> comparator, Bounds<E> bounds) {
+    IntersectionNavigableSet(Collection<? extends NavigableSet<E>> sets, Comparator<? super E> comparator, Bounds<E> bounds) {
         super(sets, comparator, bounds);
     }
 
     @Override
     protected NavigableSet<E> createSubSet(boolean reverse, Bounds<E> newBounds, List<NavigableSet<E>> newList) {
         final Comparator<? super E> newComparator = this.getComparator(reverse);
+        if (newList.stream().anyMatch(EmptyNavigableSet.class::isInstance))
+            return new EmptyNavigableSet<>(newComparator, newBounds);
         return new IntersectionNavigableSet<>(newList, newComparator, newBounds);
     }
 

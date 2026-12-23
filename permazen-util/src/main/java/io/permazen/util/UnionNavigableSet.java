@@ -20,29 +20,33 @@ import java.util.NavigableSet;
 class UnionNavigableSet<E> extends AbstractMultiNavigableSet<E> {
 
     /**
-     * Constructor.
+     * Constructor for when there are no bounds.
      *
-     * @param sets the sets to union
+     * @param sets sets to be combined; assumed to not be null and to not contain any null values
+     * @param comparator common comparator
      */
-    UnionNavigableSet(Collection<? extends NavigableSet<E>> sets) {
-        super(sets);
+    UnionNavigableSet(Collection<? extends NavigableSet<E>> sets, Comparator<? super E> comparator) {
+        this(sets, comparator, Bounds.full());
     }
 
     /**
      * Internal constructor.
      *
-     * @param sets the sets to union
+     * @param sets sets to be combined; assumed to not be null and to not contain any null values
      * @param comparator common comparator
      * @param bounds range restriction
      * @throws IllegalArgumentException if {@code bounds} is null
      */
-    protected UnionNavigableSet(Collection<? extends NavigableSet<E>> sets, Comparator<? super E> comparator, Bounds<E> bounds) {
+    UnionNavigableSet(Collection<? extends NavigableSet<E>> sets, Comparator<? super E> comparator, Bounds<E> bounds) {
         super(sets, comparator, bounds);
     }
 
     @Override
     protected NavigableSet<E> createSubSet(boolean reverse, Bounds<E> newBounds, List<NavigableSet<E>> newList) {
         final Comparator<? super E> newComparator = this.getComparator(reverse);
+        newList.removeIf(EmptyNavigableSet.class::isInstance);
+        if (newList.isEmpty())
+            return new EmptyNavigableSet<>(newComparator, newBounds);
         return new UnionNavigableSet<>(newList, newComparator, newBounds);
     }
 
@@ -78,7 +82,7 @@ class UnionNavigableSet<E> extends AbstractMultiNavigableSet<E> {
         // Create a closer for them
         final AutoCloseable closer = () -> {
             for (Iterator<E> iterator : iterators) {
-                if (iterator instanceof CloseableIterator<?> closeable)
+                if (iterator instanceof CloseableIterator<E> closeable)
                     closeable.close();
             }
         };

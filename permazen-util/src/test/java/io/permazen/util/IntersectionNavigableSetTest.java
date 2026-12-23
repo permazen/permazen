@@ -200,7 +200,7 @@ public class IntersectionNavigableSetTest extends TestSupport {
 
     private void verifyIntersection(List<NavigableSet<Integer>> sets) {
         final NavigableSet<Integer> expected = this.calculateIntersection(sets);
-        final IntersectionNavigableSet<Integer> actual = new IntersectionNavigableSet<Integer>(sets);
+        final IntersectionNavigableSet<Integer> actual = new IntersectionNavigableSet<Integer>(sets, null);
         Assert.assertEquals(actual, expected);
         TestSupport.checkSet(Sets.newTreeSet((Iterable<Integer>)actual), expected);
     }

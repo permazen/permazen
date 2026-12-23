@@ -19,14 +19,15 @@ import java.util.NavigableSet;
 class DifferenceNavigableSet<E> extends AbstractMultiNavigableSet<E> {
 
     /**
-     * Constructor.
+     * Constructor for when there are no bounds.
      *
      * @param set1 first set
      * @param set2 second set
+     * @param comparator common comparator
      */
     @SuppressWarnings("unchecked")
-    DifferenceNavigableSet(NavigableSet<E> set1, NavigableSet<E> set2) {
-        super(Lists.newArrayList(set1, set2));
+    DifferenceNavigableSet(NavigableSet<E> set1, NavigableSet<E> set2, Comparator<? super E> comparator) {
+        this(set1, set2, comparator, Bounds.full());
     }
 
     /**
@@ -39,8 +40,7 @@ class DifferenceNavigableSet<E> extends AbstractMultiNavigableSet<E> {
      * @throws IllegalArgumentException if {@code bounds} is null
      */
     @SuppressWarnings("unchecked")
-    protected DifferenceNavigableSet(NavigableSet<E> set1, NavigableSet<E> set2,
-      Comparator<? super E> comparator, Bounds<E> bounds) {
+    DifferenceNavigableSet(NavigableSet<E> set1, NavigableSet<E> set2, Comparator<? super E> comparator, Bounds<E> bounds) {
         super(Lists.newArrayList(set1, set2), comparator, bounds);
     }
 
