@@ -25,4 +25,9 @@
         <Method name="&lt;init&gt;"/>
         <Bug pattern="ESync_EMPTY_SYNC"/>
     </Match>
+    <Match>
+        <Class name="io.permazen.util.UnsignedIntEncoder"/>
+        <Method name="read"/>
+        <Bug pattern="SF_SWITCH_FALLTHROUGH"/>
+    </Match>
 </FindBugsFilter>

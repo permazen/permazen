@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 
 /**
  * Encodes unsigned (i.e., non-negative) {@code int} values to/from self-delimited binary, preserving sort order, and such
@@ -65,6 +66,15 @@ public final class UnsignedIntEncoder {
      * Minimum value that triggers a multi-byte encoding.
      */
     public static final int MIN_MULTI_BYTE_VALUE = 0xfb;                       // values 0xfb ... 0xfe prefix multi-byte values
+
+    // Cutoff values at which the encoded length changes (this field is package private for testing purposes)
+    static final int[] CUTOFF_VALUES = new int[] {
+        0x00000000,                                 // [0] requires 1 byte
+        0x00000000 + MIN_MULTI_BYTE_VALUE,          // [1] requires 2 bytes
+        0x00000100 + MIN_MULTI_BYTE_VALUE,          // [2] requires 3 bytes
+        0x00010000 + MIN_MULTI_BYTE_VALUE,          // [3] requires 4 bytes
+        0x01000000 + MIN_MULTI_BYTE_VALUE,          // [4] requires 5 bytes
+    };
 
     private UnsignedIntEncoder() {
     }
@@ -148,14 +158,12 @@ public final class UnsignedIntEncoder {
      * @throws IllegalArgumentException if {@code value} is negative
      */
     public static int encodeLength(int value) {
-        Preconditions.checkArgument(value >= 0, "negative value");
-        value -= MIN_MULTI_BYTE_VALUE;
-        if (value < 0)
-            return 1;
-        int length = 2;
-        while ((value >>= 8) != 0)
-            length++;
-        return length;
+        int index = Arrays.binarySearch(UnsignedIntEncoder.CUTOFF_VALUES, value);
+        if (index < 0) {
+            if ((index = ~index - 1) < 0)
+                throw new IllegalArgumentException("negative value");
+        }
+        return index + 1;
     }
 
 // DECODING
@@ -172,8 +180,10 @@ public final class UnsignedIntEncoder {
         Preconditions.checkArgument(data != null, "null data");
         final ByteData.Reader reader = data.newReader();
         final int value = UnsignedIntEncoder.read(reader);
-        if (reader.remain() > 0)
-            throw new IllegalArgumentException("value contains trailing garbage");
+        if (reader.remain() > 0) {
+            throw new IllegalArgumentException(String.format(
+              "encoded unsigned int contains trailing garbage: %s", reader.dataNotYetRead().toHex(16)));
+        }
         return value;
     }
 
@@ -186,34 +196,43 @@ public final class UnsignedIntEncoder {
      * @throws IllegalArgumentException if an invalid encoding is encountered
      * @throws IllegalArgumentException if {@code reader} is null
      */
+    @SuppressWarnings("fallthrough")
     public static int read(ByteData.Reader reader) {
         Preconditions.checkArgument(reader != null, "null reader");
+        final int minOffset = reader.getOffset();
         try {
             final int first = reader.readByte();
-            int value;
+            int value = 0;
             switch (first) {
-            case 0xfb:
-                value = reader.readByte();
-                break;
-            case 0xfc:
-                value = (reader.readByte() << 8) | reader.readByte();
-                break;
-            case 0xfd:
-                value = (reader.readByte() << 16) | (reader.readByte() << 8) | reader.readByte();
-                break;
-            case 0xfe:
-                value = (reader.readByte() << 24) | (reader.readByte() << 16) | (reader.readByte() << 8) | reader.readByte();
-                if (value + MIN_MULTI_BYTE_VALUE < 0)
-                    throw new IllegalArgumentException("invalid unsigned int encoding with high bit set");
-                break;
             case 0xff:
-                throw new IllegalArgumentException("invalid unsigned int encoding starting with 0xff");
+                throw new IllegalArgumentException("invalid encoded unsigned int: ff");
+            case 0xfe:
+                value = reader.readByte();
+                // FALLTHROUGH
+            case 0xfd:
+                value = (value << 8) | reader.readByte();
+                // FALLTHROUGH
+            case 0xfc:
+                value = (value << 8) | reader.readByte();
+                // FALLTHROUGH
+            case 0xfb:
+                value = (value << 8) | reader.readByte();
+                value += MIN_MULTI_BYTE_VALUE;
+                break;
             default:
-                return first;
+                value = first;
+                break;
             }
-            return value + MIN_MULTI_BYTE_VALUE;
+            final int maxOffset = reader.getOffset();
+            final int decodeLength = maxOffset - minOffset;
+            if (value < 0 || decodeLength != UnsignedIntEncoder.encodeLength(value)) {
+                throw new IllegalArgumentException(String.format(
+                  "invalid encoded unsigned int: %s", reader.getByteData().substring(minOffset, maxOffset).toHex()));
+            }
+            return value;
         } catch (IndexOutOfBoundsException e) {
-            throw new IllegalArgumentException("encoded value is truncated", e);
+            throw new IllegalArgumentException(String.format(
+              "truncated encoded unsigned int: %s", reader.getByteData().substring(minOffset).toHex()));
         }
     }
 
@@ -299,7 +318,8 @@ public final class UnsignedIntEncoder {
      */
     public static int decodeLength(int first) {
         first &= 0xff;
-        Preconditions.checkArgument(first != 0xff, "invalid unsigned int encoding starting with 0xff");
+        if (first == 0xff)
+            throw new IllegalArgumentException("invalid encoded unsigned int: ff");
         return first < MIN_MULTI_BYTE_VALUE ? 1 : first - MIN_MULTI_BYTE_VALUE + 2;
     }
 

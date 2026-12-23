@@ -88,4 +88,108 @@ public class UnsignedIntEncoderTest extends TestSupport {
         }
         return values.toArray(new String[values.size()][]);
     }
+
+    @Test(dataProvider = "invalids")
+    public void testInvalid(String hex) {
+        try {
+            this.decode(ByteData.fromHex(hex));
+            throw new AssertionError("expected exception for \"" + hex + "\"");
+        } catch (IllegalArgumentException e) {
+            this.log.info("invalids: got expected [" + e + "] for \"" + hex + "\"");
+        }
+    }
+
+    @DataProvider(name = "invalids")
+    public String[][] genInvalids() {
+        return new String[][] {
+
+            { "fe7fffff05" },
+            { "fe7fffff06" },
+            { "fe7fffff7f" },
+            { "fe7fffff80" },
+            { "fe7fffff81" },
+            { "fe7ffffff0" },
+            { "fe7ffffffe" },
+            { "fe7fffffff" },
+
+            { "fe80000000" },
+            { "fe8fffffff" },
+            { "fe90000000" },
+            { "fe9fffffff" },
+            { "fea0000000" },
+            { "feafffffff" },
+            { "feb0000000" },
+            { "febfffffff" },
+            { "fec0000000" },
+            { "fecfffffff" },
+            { "fed0000000" },
+            { "fedfffffff" },
+            { "fee0000000" },
+            { "feefffffff" },
+            { "fef0000000" },
+            { "feffffffff" },
+
+            { "feffffff05" },
+            { "feffffff06" },
+            { "feffffff7f" },
+            { "feffffff80" },
+            { "feffffff81" },
+            { "fefffffff0" },
+            { "fefffffffe" },
+            { "feffffffff" },
+
+            { "ff00000000" },
+            { "ffffffff00" },
+            { "ffffffffff" },
+        };
+    }
+
+    @Test(dataProvider = "lengths")
+    public void testEncodeLength(int value, int expected) {
+        final int actual;
+        try {
+            actual = UnsignedIntEncoder.encodeLength(value);
+            if (expected == -1)
+                throw new AssertionError("expected exception for " + value);
+        } catch (IllegalArgumentException e) {
+            if (expected != -1)
+                throw e;
+            this.log.info("lengths: got expected [" + e + "] for " + value);
+            return;
+        }
+        Assert.assertEquals(actual, expected);
+        final ByteData buf = this.encode(value);
+        Assert.assertEquals(buf.size(), expected);
+    }
+
+    @DataProvider(name = "lengths")
+    public Object[][] genLengths() {
+        return new Object[][] {
+
+            // Check cutoff values
+            {   UnsignedIntEncoder.CUTOFF_VALUES[0],          1 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[1] - 1,      1 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[1],          2 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[2] - 1,      2 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[2],          3 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[3] - 1,      3 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[3],          4 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[4] - 1,      4 },
+            {   UnsignedIntEncoder.CUTOFF_VALUES[4],          5 },
+
+            // Check some other values
+            {   0x80000000,                                  -1 },
+            {   0x800000ff,                                  -1 },
+            {   0x8000ffff,                                  -1 },
+            {   0x80ffffff,                                  -1 },
+            {   0xffffffff,                                  -1 },
+            {   -1,                                          -1 },
+            {   0,                                            1 },
+            {   0x000000ff,                                   2 },
+            {   0x0000ffff,                                   3 },
+            {   0x00ffffff,                                   4 },
+            {   0x7fffffff,                                   5 },
+            {   Integer.MAX_VALUE,                            5 },
+        };
+    }
 }

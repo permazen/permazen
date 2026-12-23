@@ -3208,7 +3208,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** TypeTokens.QUESTION_MARK is an anonymous WildcardType implementation that does not override equals() or hashCode(). Guava's Types.newParameterizedType() stores QUESTION_MARK directly in ParameterizedTypeImpl.argumentsList, so `TypeTokens.getWildcardedType(List.class).equals(new TypeToken<List<?>>() {})` returns false (calling Object.equals on QUESTION_MARK) while the reverse `new TypeToken<List<?>>() {}.equals(TypeTokens.getWildcardedType(List.class))` returns true (calling JDK WildcardTypeImpl.equals), violating equals() symmetry and hashCode() consistency and breaking HashSet deduplication (including inside TypeTokens.findLowestCommonAncestors()). Additionally, the static initializer (line 33) loads `com.google.common.reflect.Types` using `Thread.currentThread().getContextClassLoader()` instead of `TypeToken.class.getClassLoader()`, causing ExceptionInInitializerError if initialized on a thread with a null or different TCCL.
 - **Suggested Fix:** Implement WildcardType-compliant equals() and hashCode() on QUESTION_MARK (matching java.lang.reflect.WildcardType / sun.reflect.generics.reflectiveObjects.WildcardTypeImpl, or obtain the canonical `?` WildcardType from `(WildcardType)((ParameterizedType)new TypeToken<List<?>>() {}.getType()).getActualTypeArguments()[0]`), and load `com.google.common.reflect.Types` using `TypeToken.class.getClassLoader()`.
 
-#### 23. [Medium] UnsignedIntEncoder.read() overflow check bypassed by 0xfeffffff05..0xfeffffffff
+#### 23. [Medium] UnsignedIntEncoder.read() overflow check bypassed by 0xfeffffff05..0xfeffffffff ✅
 
 - **Severity:** Medium
 - **Category:** Encoding/Ordering Bug

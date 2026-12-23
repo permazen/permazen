@@ -55,7 +55,7 @@ public class LongEncoderTest extends TestSupport {
             LongEncoder.skip(data.newReader());
             throw new AssertionError("expected exception for \"" + string + "\"");
         } catch (IndexOutOfBoundsException e) {
-            this.log.info("got expected for \"" + string + "\"" + e);
+            this.log.info("encodings: got expected [" + e + "] for \"" + string + "\"");
         }
     }
 
@@ -201,18 +201,18 @@ public class LongEncoderTest extends TestSupport {
         };
     }
 
-    @Test(dataProvider = "overflows")
-    public void testOverflow(String hex) {
+    @Test(dataProvider = "invalids")
+    public void testInvalid(String hex) {
         try {
             LongEncoder.decode(ByteData.fromHex(hex));
             throw new AssertionError("expected exception for \"" + hex + "\"");
         } catch (IllegalArgumentException e) {
-            this.log.info("got expected for \"" + hex + "\"" + e);
+            this.log.info("invalids: got expected [" + e + "] for \"" + hex + "\"");
         }
     }
 
-    @DataProvider(name = "overflows")
-    public String[][] genOverflows() {
+    @DataProvider(name = "invalids")
+    public String[][] genInvalids() {
         return new String[][] {
 
             // too small
@@ -244,7 +244,38 @@ public class LongEncoderTest extends TestSupport {
             { "feffffffffffffffff" },
             { "ff0000000000000000" },
             { "ff0000000000000001" },
-            { "ffffffffffffffffff" }
+            { "ffffffffffffffffff" },
+
+            // in the gaps
+            { "018000000000000075" },
+            { "01ff00000000000000" },
+            { "02ff000000000000"   },
+            { "02ffffffffffffff"   },
+            { "03ff0000000000"     },
+            { "03ffffffffffff"     },
+            { "04ff00000000"       },
+            { "04ffffffffff"       },
+            { "05ff000000"         },
+            { "05ffffffff"         },
+            { "06ff0000"           },
+            { "06ffffff"           },
+            { "07ff00"             },
+            { "07ffff"             },
+
+            { "f80000"             },
+            { "f800ff"             },
+            { "f9000000"           },
+            { "f900ffff"           },
+            { "fa00000000"         },
+            { "fa00ffffff"         },
+            { "fb0000000000"       },
+            { "fb00ffffffff"       },
+            { "fc000000000000"     },
+            { "fc00ffffffffff"     },
+            { "fd00000000000000"   },
+            { "fd00ffffffffffff"   },
+            { "fe0000000000000000" },
+            { "fe00ffffffffffffff" },
 
         };
     }

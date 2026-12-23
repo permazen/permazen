@@ -497,10 +497,10 @@ public final class LongEncoder {
      * Determine the length (in bytes) of the encoded value.
      *
      * @param value value to encode
-     * @return the length of the encoded value, a value between one and {@link #MAX_ENCODED_LENGTH}
+     * @return the length of the encoded value, a value from one to {@link #MAX_ENCODED_LENGTH}
      */
     public static int encodeLength(long value) {
-        int index = Arrays.binarySearch(CUTOFF_VALUES, value);
+        int index = Arrays.binarySearch(LongEncoder.CUTOFF_VALUES, value);
         if (index < 0)
             index = ~index - 1;
         return index < 8 ? 8 - index : index - 6;
@@ -520,8 +520,10 @@ public final class LongEncoder {
         Preconditions.checkArgument(data != null, "null data");
         final ByteData.Reader reader = data.newReader();
         final long value = LongEncoder.read(reader);
-        if (reader.remain() > 0)
-            throw new IllegalArgumentException("value contains trailing garbage");
+        if (reader.remain() > 0) {
+            throw new IllegalArgumentException(String.format(
+              "encoded long contains trailing garbage: %s", reader.dataNotYetRead().toHex(16)));
+        }
         return value;
     }
 
@@ -536,33 +538,48 @@ public final class LongEncoder {
      */
     public static long read(ByteData.Reader reader) {
         Preconditions.checkArgument(reader != null, "null reader");
+        final int minOffset = reader.getOffset();
         try {
+
+            // Decode
             int first = reader.readByte();
+            long value;
             if (first < MIN_SINGLE_BYTE_ENCODED) {
                 if (first == 0x00)
-                    throw new IllegalArgumentException("invalid encoded value starting with 0x00");
-                long value = ~0L;
+                    throw new IllegalArgumentException(String.format("invalid encoded long: %02x", first));
+                value = ~0L;
                 while (first++ < MIN_SINGLE_BYTE_ENCODED)
                     value = (value << 8) | reader.readByte();
                 value -= NEGATIVE_ADJUST;
-                if (value >= MIN_SINGLE_BYTE_VALUE)
-                    throw new IllegalArgumentException("invalid encoded value");
-                return value;
-            }
-            if (first > MAX_SINGLE_BYTE_ENCODED) {
+                if (value >= MIN_SINGLE_BYTE_VALUE) {
+                    throw new IllegalArgumentException(String.format(
+                      "invalid encoded long: %s", reader.getByteData().substring(minOffset, reader.getOffset()).toHex()));
+                }
+            } else if (first > MAX_SINGLE_BYTE_ENCODED) {
                 if (first == 0xff)
-                    throw new IllegalArgumentException("invalid encoded value starting with 0xff");
-                long value = 0L;
+                    throw new IllegalArgumentException(String.format("invalid encoded long: %02x", first));
+                value = 0L;
                 while (first-- > MAX_SINGLE_BYTE_ENCODED)
                     value = (value << 8) | reader.readByte();
                 value -= POSITIVE_ADJUST;
-                if (value <= MAX_SINGLE_BYTE_VALUE)
-                    throw new IllegalArgumentException("invalid encoded value");
-                return value;
+                if (value <= MAX_SINGLE_BYTE_VALUE) {
+                    throw new IllegalArgumentException(String.format(
+                      "invalid encoded long: %s", reader.getByteData().substring(minOffset, reader.getOffset()).toHex()));
+                }
+            } else
+                value = (byte)(first - ZERO_ADJUST);
+
+            // Verify encoding used the correct number of encoded bytes
+            final int maxOffset = reader.getOffset();
+            final int decodeLength = maxOffset - minOffset;
+            if (decodeLength != LongEncoder.encodeLength(value)) {
+                throw new IllegalArgumentException(String.format(
+                  "invalid encoded long: %s", reader.getByteData().substring(minOffset, maxOffset).toHex()));
             }
-            return (byte)(first - ZERO_ADJUST);
+            return value;
         } catch (IndexOutOfBoundsException e) {
-            throw new IllegalArgumentException("encoded value is truncated", e);
+            throw new IllegalArgumentException(String.format(
+              "truncated encoded long: %s", reader.getByteData().substring(minOffset).toHex()));
         }
     }
 
@@ -653,7 +670,7 @@ public final class LongEncoder {
     public static int decodeLength(int first) {
         first &= 0xff;
         if (first == 0x00 || first == 0xff)
-            throw new IllegalArgumentException(String.format("invalid encoded value starting with 0x%02x", first));
+            throw new IllegalArgumentException(String.format("invalid encoded long: %02x", first));
         if (first < MIN_SINGLE_BYTE_ENCODED)
             return 1 + MIN_SINGLE_BYTE_ENCODED - first;
         if (first > MAX_SINGLE_BYTE_ENCODED)
