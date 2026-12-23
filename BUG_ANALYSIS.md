@@ -3224,7 +3224,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** UnsignedIntEncoder.skip(ByteData.Reader) and skip(InputStream) check `if (first >= MIN_MULTI_BYTE_VALUE)` and skip `first - MIN_MULTI_BYTE_VALUE + 1` bytes without rejecting the illegal prefix byte 0xff (instead silently skipping 5 bytes, unlike decodeLength(0xff) and read(), which throw IllegalArgumentException). Furthermore, skip(ByteData.Reader) calls `reader.skip(...)` (inherited from ByteArrayInputStream.skip), which silently stops at EOF without throwing when the encoded value is truncated, rather than throwing via `reader.advance(...)`.
 - **Suggested Fix:** Use `UnsignedIntEncoder.decodeLength(first) - 1` in both skip() overloads so 0xff is rejected with IllegalArgumentException, and use `reader.advance(remain)` in skip(ByteData.Reader) so truncated inputs throw instead of silently stopping at EOF.
 
-#### 25. [Medium] XMLUtil.isValidNameStart() hex typo 0x0d7f rejects Greek, Cyrillic, Hebrew, Arabic, and Indic XML names
+#### 25. [Medium] XMLUtil.isValidNameStart() hex typo 0x0d7f rejects Greek, Cyrillic, Hebrew, Arabic, and Indic XML names ✅
 
 - **Severity:** Medium
 - **Category:** Encoding/Ordering Bug

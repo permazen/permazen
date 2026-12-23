@@ -41,7 +41,6 @@ public final class XMLUtil {
      */
     public static boolean isValidName(String name) {
         Preconditions.checkArgument(name != null, "null name");
-        Preconditions.checkArgument(!name.isEmpty(), "empty name");
         int codepoint;
         for (int i = 0; i < name.length(); i += Character.charCount(codepoint)) {
             codepoint = name.codePointAt(i);
@@ -73,7 +72,7 @@ public final class XMLUtil {
            || (codepoint >= 0x00d8 && codepoint <= 0x00f6)
            || (codepoint >= 0x00f8 && codepoint <= 0x02ff)
            || (codepoint >= 0x0370 && codepoint <= 0x037d)
-           || (codepoint >= 0x0d7f && codepoint <= 0x1fff)
+           || (codepoint >= 0x037f && codepoint <= 0x1fff)
            || (codepoint >= 0x200c && codepoint <= 0x200d)
            || (codepoint >= 0x2070 && codepoint <= 0x218f)
            || (codepoint >= 0x2c00 && codepoint <= 0x2fef)
