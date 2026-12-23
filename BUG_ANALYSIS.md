@@ -3200,7 +3200,7 @@ _28 finding(s): 13 High, 12 Medium, 3 Low_
 - **Description:** NavigableSets.difference(set1, set2) checks `if (set1 instanceof EmptyNavigableSet || set2 instanceof EmptyNavigableSet) return set1;` without validating that both parameters are non-null or have compatible comparators. Consequently, `NavigableSets.difference(null, NavigableSets.empty())` returns `null` instead of throwing IllegalArgumentException, `NavigableSets.difference(NavigableSets.empty(), null)` silently ignores the null argument, and passing a mutable set as `set1` with `EmptyNavigableSet` as `set2` returns the mutable `set1` directly instead of a read-only view. The same null-return and comparator-bypass bugs occur in `NavigableSets.symmetricDifference(NavigableSets.empty(), null)` (lines 138-141), and `NavigableSets.intersection`/`union` (lines 41-42, 99-102) discard the custom comparator when returning `new EmptyNavigableSet<>(null)`.
 - **Suggested Fix:** Validate non-null arguments and comparator compatibility before applying EmptyNavigableSet shortcuts, wrap returned sets with Collections.unmodifiableNavigableSet when returning a read-only view, and preserve the common comparator when constructing EmptyNavigableSet.
 
-#### 22. [Medium] TypeTokens.QUESTION_MARK breaks WildcardType equals()/hashCode() symmetry and static init uses wrong ClassLoader
+#### 22. [Medium] TypeTokens.QUESTION_MARK breaks WildcardType equals()/hashCode() symmetry and static init uses wrong ClassLoader ✅
 
 - **Severity:** Medium
 - **Category:** Logic Bug

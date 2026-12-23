@@ -10,6 +10,7 @@ import com.google.common.reflect.TypeToken;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
@@ -30,33 +31,28 @@ public final class TypeTokens {
     static {
         try {
             NEW_PARAMETERIZED_TYPE_METHOD = Class.forName(
-                "com.google.common.reflect.Types", false, Thread.currentThread().getContextClassLoader())
+                "com.google.common.reflect.Types", false, TypeToken.class.getClassLoader())
               .getDeclaredMethod("newParameterizedType", Class.class, Type[].class);
             NEW_PARAMETERIZED_TYPE_METHOD.setAccessible(true);
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             throw new RuntimeException("unexpected exception", e);
         }
     }
-
-    private static final WildcardType QUESTION_MARK = new WildcardType() {
-
-        @Override
-        public Type[] getUpperBounds() {
-            return new Type[] { Object.class };
+    private static final WildcardType QUESTION_MARK;
+    static {
+        try {
+            QUESTION_MARK = (WildcardType)((ParameterizedType)TypeTokens.class.getDeclaredMethod("dummy", Iterable.class)
+              .getGenericParameterTypes()[0]).getActualTypeArguments()[0];
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("unexpected exception", e);
         }
-
-        @Override
-        public Type[] getLowerBounds() {
-            return new Type[0];
-        }
-
-        @Override
-        public String toString() {
-            return "?";
-        }
-    };
+    }
 
     private TypeTokens() {
+    }
+
+    // This is just here so we can retrieve the ? type
+    private static void dummy(Iterable<?> i) {
     }
 
     /**
