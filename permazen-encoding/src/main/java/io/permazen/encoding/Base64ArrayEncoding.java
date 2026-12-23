@@ -35,7 +35,7 @@ public abstract class Base64ArrayEncoding<T, E> extends ArrayEncoding<T, E> {
     private static final byte[] BASE64_LINE_TERMINATOR = new byte[] { (byte)'\n' };
 
     private static final Pattern BASE64_PATTERN = Pattern.compile(
-      "((([-_+/\\p{Alnum}]\\s*){4})*)(([-_+/\\p{Alnum}]\\s*){2}==|([-_+/\\p{Alnum}]\\s*){3}=)");
+      "((([-_+/\\p{Alnum}]\\s*){4})*)(([-_+/\\p{Alnum}]\\s*){2}==|([-_+/\\p{Alnum}]\\s*){3}=)?");
 
     private final int size;
 

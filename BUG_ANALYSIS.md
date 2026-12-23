@@ -752,7 +752,7 @@ _54 finding(s): 9 Critical, 15 High, 20 Medium, 10 Low_
 
 _22 finding(s): 7 High, 11 Medium, 4 Low_
 
-#### 1. [High] Base64ArrayEncoding.fromString() fails on all Base64 encodings with byte length divisible by 3 (and empty Base64)
+#### 1. [High] Base64ArrayEncoding.fromString() fails on all Base64 encodings with byte length divisible by 3 (and empty Base64) ✅
 
 - **Severity:** High
 - **Category:** Encoding/Ordering Bug
