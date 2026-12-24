@@ -23,6 +23,7 @@ public class LongEncoderTest extends TestSupport {
         Assert.assertEquals(LongEncoder.decodeLength(encoding.byteAt(0)), encoding.size());
         final long decoding = this.decode(encoding);
         Assert.assertEquals(decoding, value);
+        this.checkInt(encoding, value);
     }
 
     @Test(dataProvider = "encodings")
@@ -45,6 +46,9 @@ public class LongEncoderTest extends TestSupport {
         // Test decodeLength()
         Assert.assertEquals(actual.size(), LongEncoder.decodeLength(actual.byteAt(0)));
         Assert.assertEquals(actual.size(), LongEncoder.decodeLength(actual.ubyteAt(0)));
+
+        // Test 32 bits
+        this.checkInt(actual, value);
     }
 
     @Test(dataProvider = "encodings")
@@ -76,6 +80,28 @@ public class LongEncoderTest extends TestSupport {
 
     private long decode(ByteData buf) {
         return LongEncoder.read(buf.newReader());
+    }
+
+    private void checkInt(ByteData encoding, long value) {
+
+        // Does the decoded value fit in 32 bits?
+        boolean fits32bits = true;
+        int value32 = 0;
+        try {
+            value32 = Math.toIntExact(value);
+        } catch (ArithmeticException e) {
+            fits32bits = false;
+        }
+
+        // If so, verify readInt() gives the same value, otherwise verify readInt() fails
+        final int intValue;
+        try {
+            intValue = LongEncoder.readInt(encoding.newReader());
+            Assert.assertTrue(fits32bits);
+            Assert.assertEquals(value32, (int)value);
+        } catch (IllegalArgumentException e) {
+            Assert.assertFalse(fits32bits);
+        }
     }
 
     private ByteData encode(long value) {

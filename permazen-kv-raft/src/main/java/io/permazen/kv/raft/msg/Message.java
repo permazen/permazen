@@ -469,7 +469,7 @@ public abstract class Message {
     protected static Timestamp getTimestamp(ByteBuffer buf, int version) {
         Preconditions.checkArgument(buf != null, "null buf");
         Message.checkVersion(version);
-        return new Timestamp(version > VERSION_2 ? (int)LongEncoder.read(buf) : UnsignedIntEncoder.read(buf));
+        return new Timestamp(version > VERSION_2 ? LongEncoder.readInt(buf) : UnsignedIntEncoder.read(buf));
     }
 
     protected static int calculateSize(Timestamp timestamp, int version) {

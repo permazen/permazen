@@ -37,7 +37,7 @@ public class PeriodEncoding extends AbstractEncoding<Period> {
 
     @Override
     public Period read(InputStream input) throws IOException {
-        return Period.of((int)LongEncoder.read(input), (int)LongEncoder.read(input), (int)LongEncoder.read(input));
+        return Period.of(LongEncoder.readInt(input), LongEncoder.readInt(input), LongEncoder.readInt(input));
     }
 
     @Override

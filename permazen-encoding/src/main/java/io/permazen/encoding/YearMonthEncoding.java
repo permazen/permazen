@@ -37,7 +37,7 @@ public class YearMonthEncoding extends AbstractEncoding<YearMonth> {
 
     @Override
     public YearMonth read(InputStream input) throws IOException {
-        return YearMonth.of((int)LongEncoder.read(input), (int)LongEncoder.read(input));
+        return YearMonth.of(LongEncoder.readInt(input), LongEncoder.readInt(input));
     }
 
     @Override

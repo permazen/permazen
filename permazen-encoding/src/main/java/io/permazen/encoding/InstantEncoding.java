@@ -37,7 +37,7 @@ public class InstantEncoding extends AbstractEncoding<Instant> {
 
     @Override
     public Instant read(InputStream input) throws IOException {
-        return Instant.ofEpochSecond(LongEncoder.read(input), (int)LongEncoder.read(input));
+        return Instant.ofEpochSecond(LongEncoder.read(input), LongEncoder.readInt(input));
     }
 
     @Override

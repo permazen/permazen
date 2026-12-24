@@ -509,7 +509,7 @@ public final class LongEncoder {
 // DECODING
 
     /**
-     * Decode the given value.
+     * Decode an encoded value.
      *
      * @param data encoded value
      * @return decoded value
@@ -525,6 +525,19 @@ public final class LongEncoder {
               "encoded long contains trailing garbage: %s", reader.dataNotYetRead().toHex(16)));
         }
         return value;
+    }
+
+    /**
+     * Decode an encoded value that must fit within 32 bits.
+     *
+     * @param data encoded value
+     * @return decoded value
+     * @throws IllegalArgumentException if {@code data} contains an invalid encoding, or extra trailing garbage
+     * @throws IllegalArgumentException if {@code data} encodes a value that cannot be expressed as a integer
+     * @throws IllegalArgumentException if {@code data} is null
+     */
+    public static int decodeInt(ByteData data) {
+        return LongEncoder.verifyInt(LongEncoder.decode(data));
     }
 
     /**
@@ -584,6 +597,20 @@ public final class LongEncoder {
     }
 
     /**
+     * Read and decode a value that must fit within 32 bits from the input.
+     *
+     * @param reader input holding an encoded value
+     * @return the decoded value
+     * @throws IllegalArgumentException if an invalid encoding is encountered
+     * @throws IllegalArgumentException if the encoded value is truncated
+     * @throws IllegalArgumentException if the encoded value cannot be expressed as a integer
+     * @throws IllegalArgumentException if {@code reader} is null
+     */
+    public static int readInt(ByteData.Reader reader) {
+        return LongEncoder.verifyInt(LongEncoder.read(reader));
+    }
+
+    /**
      * Read and decode a value from the given {@link InputStream}.
      *
      * @param input input source for the encoded value
@@ -608,6 +635,21 @@ public final class LongEncoder {
     }
 
     /**
+     * Read and decode a value that must fit within 32 bits from the given {@link InputStream}.
+     *
+     * @param input input source for the encoded value
+     * @return the decoded value
+     * @throws IOException if an I/O error occurs
+     * @throws EOFException if an unexpected EOF is encountered
+     * @throws IllegalArgumentException if an invalid encoding is encountered
+     * @throws IllegalArgumentException if the encoded value cannot be expressed as a integer
+     * @throws IllegalArgumentException if {@code input} is null
+     */
+    public static int readInt(InputStream input) throws IOException {
+        return LongEncoder.verifyInt(LongEncoder.read(input));
+    }
+
+    /**
      * Read and decode a value from the given {@link ByteBuffer}.
      *
      * @param buf input source for the encoded value
@@ -624,6 +666,27 @@ public final class LongEncoder {
         if (array.length > 1)
             buf.get(array, 1, array.length - 1);
         return LongEncoder.read(ByteData.of(array).newReader());
+    }
+
+    /**
+     * Read and decode a value that must fit within 32 bits from the given {@link ByteBuffer}.
+     *
+     * @param buf input source for the encoded value
+     * @return the decoded value
+     * @throws java.nio.BufferUnderflowException if {@code buf} underflows
+     * @throws IllegalArgumentException if an invalid encoding is encountered
+     * @throws IllegalArgumentException if the encoded value cannot be expressed as a integer
+     * @throws IllegalArgumentException if {@code buf} is null
+     */
+    public static int readInt(ByteBuffer buf) {
+        return LongEncoder.verifyInt(LongEncoder.read(buf));
+    }
+
+    private static int verifyInt(long value) {
+        final int intValue = (int)value;
+        if (intValue != value)
+            throw new IllegalArgumentException(String.format("encoded long is not an integer: %d", value));
+        return intValue;
     }
 
     /**

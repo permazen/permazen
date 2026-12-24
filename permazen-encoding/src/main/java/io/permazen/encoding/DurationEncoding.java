@@ -37,7 +37,7 @@ public class DurationEncoding extends AbstractEncoding<Duration> {
 
     @Override
     public Duration read(InputStream input) throws IOException {
-        return Duration.ofSeconds(LongEncoder.read(input), (int)LongEncoder.read(input));
+        return Duration.ofSeconds(LongEncoder.read(input), LongEncoder.readInt(input));
     }
 
     @Override

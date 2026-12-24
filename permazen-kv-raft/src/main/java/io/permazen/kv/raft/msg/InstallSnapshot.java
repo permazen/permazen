@@ -137,7 +137,7 @@ public class InstallSnapshot extends Message {
     }
 
     private static Map<String, String> getSnapshotConfig(ByteBuffer buf) {
-        final int count = (int)LongEncoder.read(buf);
+        final int count = LongEncoder.readInt(buf);
         final HashMap<String, String> config = new HashMap<>(count);
         for (int i = 0; i < count; i++)
             config.put(Message.getString(buf), Message.getString(buf));

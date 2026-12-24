@@ -39,7 +39,7 @@ public class LocalDateTimeEncoding extends AbstractEncoding<LocalDateTime> {
 
     @Override
     public LocalDateTime read(InputStream input) throws IOException {
-        return LocalDateTime.ofEpochSecond(LongEncoder.read(input), (int)LongEncoder.read(input), ZoneOffset.UTC);
+        return LocalDateTime.ofEpochSecond(LongEncoder.read(input), LongEncoder.readInt(input), ZoneOffset.UTC);
     }
 
     @Override

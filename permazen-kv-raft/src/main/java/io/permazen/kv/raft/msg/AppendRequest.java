@@ -90,7 +90,7 @@ public class AppendRequest extends Message {
     AppendRequest(ByteBuffer buf, int version) {
         super(Message.APPEND_REQUEST_TYPE, buf, version);
         this.leaderTimestamp = Message.getTimestamp(buf, version);
-        this.leaderLeaseTimeout = Message.getBoolean(buf) ? this.leaderTimestamp.offset((int)LongEncoder.read(buf)) : null;
+        this.leaderLeaseTimeout = Message.getBoolean(buf) ? this.leaderTimestamp.offset(LongEncoder.readInt(buf)) : null;
         this.leaderCommit = LongEncoder.read(buf);
         this.prevLogTerm = LongEncoder.read(buf);
         this.prevLogIndex = LongEncoder.read(buf);
