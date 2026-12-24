@@ -637,7 +637,7 @@ public class EncodingTest extends TestSupport {
                 new BigInteger("9999999999999999999999999999999999999"),
             }},
 
-            {   BigDecimal.class.getSimpleName(), new BigDecimal[] {
+            {   "BigDecimal_2", new BigDecimal[] {
                 new BigDecimal("-9999999999999999999999999999999999999e1000"),
                 new BigDecimal("-9999999999999999999999999999999999999e100"),
                 new BigDecimal("-9999999999999999999999999999999999999e10"),
@@ -680,12 +680,14 @@ public class EncodingTest extends TestSupport {
                 new BigDecimal("-5.1e-11"),
                 new BigDecimal("-5.1e-11234"),
                 new BigDecimal("-5.1e-11234383"),
+                new BigDecimal("0E+10"),
                 BigDecimal.ZERO,
                 new BigDecimal("0"),
                 BigDecimal.ZERO,
                 new BigDecimal("0.0"),
                 new BigDecimal("0.00"),
                 new BigDecimal("0.0000"),
+                new BigDecimal("0E-10"),
                 new BigDecimal("5.1e-11234383"),
                 new BigDecimal("5.1e-11234"),
                 new BigDecimal("5.1e-11"),

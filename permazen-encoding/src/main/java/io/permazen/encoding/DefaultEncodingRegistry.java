@@ -227,7 +227,7 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
         this.addWrappedBuiltin(new StringEncoding());
 
         // Built-in types in java.math
-        this.addWrappedBuiltin(new BigDecimalEncoding());
+        this.addWrappedBuiltin(new BigDecimalEncoding(), "BigDecimal_2");
         this.addWrappedBuiltin(new BigIntegerEncoding());
 
         // Built-in types in java.io
@@ -275,7 +275,11 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
 
     private void addWrappedBuiltin(Encoding<?> encoding) {
         final Class<?> javaType = encoding.getTypeToken().getRawType();
-        final EncodingId encodingId = EncodingIds.builtin(javaType.getSimpleName());
+        this.addWrappedBuiltin(encoding, javaType.getSimpleName());
+    }
+
+    private void addWrappedBuiltin(Encoding<?> encoding, String suffix) {
+        final EncodingId encodingId = EncodingIds.builtin(suffix);
         this.addNullSafe(encodingId, encoding);
     }
 

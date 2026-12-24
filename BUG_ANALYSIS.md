@@ -760,7 +760,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** Base64ArrayEncoding.BASE64_PATTERN (`"((([-_+/\\p{Alnum}]\\s*){4})*)(([-_+/\\p{Alnum}]\\s*){2}==|([-_+/\\p{Alnum}]\\s*){3}=)"`) requires a mandatory trailing `==` or `=` padding group (it is missing `?`). Whenever any primitive array subclass (ByteArrayEncoding, ShortArrayEncoding, IntegerArrayEncoding, LongArrayEncoding, FloatArrayEncoding, DoubleArrayEncoding) encodes an array with length > 16 whose raw byte length is a multiple of 3 (e.g., `new byte[18]`, `new short[18]`, `new int[18]`, `new long[18]`, `new float[18]`, `new double[18]` — one third of all arrays > 16 elements), `toString()` emits valid unpadded Base64 with no `=` characters. Calling `fromString()` then fails `BASE64_PATTERN.matcher(string).matches()`, falls through to `ArrayEncoding.fromArrayString()`, and throws `IllegalArgumentException` expecting `'['`. Likewise, `toString(emptyArray, true)` returns `""`, which also fails `fromString("")` even though `decodeBase64()` explicitly handles empty strings.
 - **Suggested Fix:** Make the trailing padded block optional (and allow whitespace/empty string if intended) in `BASE64_PATTERN`, e.g., `"\\s*((([-_+/\\p{Alnum}]\\s*){4})*)(([-_+/\\p{Alnum}]\\s*){2}==|([-_+/\\p{Alnum}]\\s*){3}=)?\\s*"`, ensuring it still cannot match `[...]` list syntax.
 
-#### 2. [High] BigDecimalEncoding.write() crashes with IllegalArgumentException on valid zero BigDecimals with negative scale
+#### 2. [High] BigDecimalEncoding.write() crashes with IllegalArgumentException on valid zero BigDecimals with negative scale ✅
 
 - **Severity:** High
 - **Category:** Encoding/Ordering Bug

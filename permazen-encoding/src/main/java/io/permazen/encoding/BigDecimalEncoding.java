@@ -35,14 +35,32 @@ import java.util.OptionalInt;
  */
 public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
 
-    private static final long serialVersionUID = -6401896548616656153L;
+    private static final long serialVersionUID = -6401896548616656154L;
 
     private static final int FLAG_NEGATIVE = 0x01;
     private static final int FLAG_ZERO = 0x02;
     private static final int FLAG_POSITIVE = 0x03;
 
+    private final boolean obsoleteFormat;
+
+    /**
+     * Default constructor.
+     *
+     * <p>
+     * Equivalent to: {@code BigDecimalEncoding(false)}.
+     */
     public BigDecimalEncoding() {
+        this(false);
+    }
+
+    /**
+     * Constructor.
+     *
+     * @param obsoleteFormat use the older, obsolete encoding that doesn't support zeroes with negative scale
+     */
+    public BigDecimalEncoding(boolean obsoleteFormat) {
         super(BigDecimal.class);
+        this.obsoleteFormat = obsoleteFormat;
     }
 
 // Encoding
@@ -70,7 +88,8 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
         final boolean negative;
         switch (input.read()) {
         case FLAG_ZERO:
-            return new BigDecimal(BigInteger.ZERO, UnsignedIntEncoder.read(input));
+            final int scale = this.obsoleteFormat ? UnsignedIntEncoder.read(input) : LongEncoder.readInt(input);
+            return new BigDecimal(BigInteger.ZERO, scale);
         case FLAG_NEGATIVE:
             negative = true;
             break;
@@ -84,10 +103,9 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
         }
 
         // Read exponent
-        long exponent = LongEncoder.read(input);
+        int exponent = LongEncoder.readInt(input);
         if (negative)
             exponent = -exponent;
-        Preconditions.checkArgument(exponent >= -Integer.MAX_VALUE && exponent <= Integer.MAX_VALUE, "invalid encoded BigDecimal");
 
         // Read BigInteger digits
         final StringBuilder digits = new StringBuilder();
@@ -124,7 +142,11 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
         // Handle zero
         if (value.signum() == 0) {
             output.write(FLAG_ZERO);
-            UnsignedIntEncoder.write(output, value.scale());
+            final int scale = value.scale();
+            if (this.obsoleteFormat)
+                UnsignedIntEncoder.write(output, scale);
+            else
+                LongEncoder.write(output, scale);
             return;
         }
 
@@ -172,7 +194,10 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
         final int flip;
         switch (signByte) {
         case FLAG_ZERO:
-            UnsignedIntEncoder.skip(input);
+            if (this.obsoleteFormat)
+                UnsignedIntEncoder.skip(input);
+            else
+                LongEncoder.skip(input);
             return;
         case FLAG_POSITIVE:
             flip = 0x00;
