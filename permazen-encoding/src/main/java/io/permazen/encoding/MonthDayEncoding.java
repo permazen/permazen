@@ -12,7 +12,9 @@ import io.permazen.util.UnsignedIntEncoder;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.DateTimeException;
 import java.time.MonthDay;
+import java.time.format.DateTimeParseException;
 import java.util.OptionalInt;
 
 /**
@@ -38,7 +40,11 @@ public class MonthDayEncoding extends AbstractEncoding<MonthDay> {
     @Override
     public MonthDay read(InputStream input) throws IOException {
         final int value = UnsignedIntEncoder.read(input);
-        return MonthDay.of((value >> 5) + 1, (value & 0x1f) + 1);
+        try {
+            return MonthDay.of((value >> 5) + 1, (value & 0x1f) + 1);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid encoded MonthDay", e);
+        }
     }
 
     @Override
@@ -57,7 +63,11 @@ public class MonthDayEncoding extends AbstractEncoding<MonthDay> {
     @Override
     public MonthDay fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return MonthDay.parse(string);
+        try {
+            return MonthDay.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid MonthDay", e);
+        }
     }
 
     @Override

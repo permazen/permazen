@@ -7,6 +7,7 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
+import java.time.DateTimeException;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -27,7 +28,13 @@ public class ZonedDateTimeEncoding extends Concat2Encoding<ZonedDateTime, Offset
     public ZonedDateTimeEncoding() {
         super(ZonedDateTime.class, new OffsetDateTimeEncoding(), new ZoneIdEncoding(null),
           ZonedDateTime::toOffsetDateTime, ZonedDateTime::getZone,
-          (value1, value2) ->  ZonedDateTime.ofInstant(value1.toInstant(), value2));
+          (offset, zoneId) -> {
+            try {
+                return ZonedDateTime.ofInstant(offset.toInstant(), zoneId);
+            } catch (DateTimeException e) {
+                throw new IllegalArgumentException("invalid encoded ZonedDateTime", e);
+            }
+          });
     }
 
 // Encoding
@@ -45,7 +52,11 @@ public class ZonedDateTimeEncoding extends Concat2Encoding<ZonedDateTime, Offset
             offsetDateTime = this.getTuple2Encoding().getEncoding1().fromString(string);
             zoneId = offsetDateTime.getOffset();
         }
-        return ZonedDateTime.ofInstant(offsetDateTime.toInstant(), zoneId);
+        try {
+            return ZonedDateTime.ofInstant(offsetDateTime.toInstant(), zoneId);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid encoded ZonedDateTime", e);
+        }
     }
 
     @Override

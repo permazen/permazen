@@ -768,7 +768,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** BigDecimalEncoding.write() encodes zero values (`value.signum() == 0`) by passing `value.scale()` to `UnsignedIntEncoder.write()` (lines 125-129), and `read()` decodes it via `UnsignedIntEncoder.read()` (lines 72-73). In Java, `BigDecimal` zero values can legitimately have negative scales (e.g., `new BigDecimal("0E+1")` or `BigDecimal.ZERO.setScale(-2)` have `signum() == 0` and `scale() < 0`). Attempting to encode any such valid `BigDecimal` throws `IllegalArgumentException("negative value")` from `UnsignedIntEncoder.write()`.
 - **Suggested Fix:** Either use `LongEncoder` for the scale of zero values (noting this changes the binary representation of zero, which requires a new EncodingId per `Encoding` compatibility rules) or, if preserving the wire format, override `validate()` to explicitly reject negative-scale zero `BigDecimal`s and document the restriction.
 
-#### 3. [High] java.time encodings throw DateTimeException/DateTimeParseException instead of IllegalArgumentException, breaking schema migration conversion
+#### 3. [High] java.time encodings throw DateTimeException/DateTimeParseException instead of IllegalArgumentException, breaking schema migration conversion ✅
 
 - **Severity:** High
 - **Category:** API Contract Violation

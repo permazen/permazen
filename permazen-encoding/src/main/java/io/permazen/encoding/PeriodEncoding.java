@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.time.Period;
+import java.time.format.DateTimeParseException;
 import java.util.OptionalInt;
 
 /**
@@ -57,7 +58,12 @@ public class PeriodEncoding extends AbstractEncoding<Period> {
 
     @Override
     public Period fromString(String string) {
-        return Period.parse(string);
+        Preconditions.checkArgument(string != null, "null string");
+        try {
+            return Period.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid Period", e);
+        }
     }
 
     @Override

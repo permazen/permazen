@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
+import java.time.DateTimeException;
 import java.time.LocalTime;
 import java.time.OffsetTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 
 /**
  * Non-null {@link OffsetTime} type.
@@ -32,7 +34,15 @@ public class OffsetTimeEncoding extends Concat2Encoding<OffsetTime, Long, ZoneOf
         super(OffsetTime.class, new LongEncoding(null), new ZoneOffsetEncoding(),
           value -> value.toLocalTime().toNanoOfDay() - value.getOffset().getTotalSeconds() * NANOS_PER_SECOND,
           OffsetTime::getOffset,
-          (value1, value2) -> OffsetTime.of(LocalTime.ofNanoOfDay(value1 + value2.getTotalSeconds() * NANOS_PER_SECOND), value2));
+          (nanos, offset) -> {
+            final LocalTime localTime;
+            try {
+                localTime = LocalTime.ofNanoOfDay(nanos + offset.getTotalSeconds() * NANOS_PER_SECOND);
+            } catch (DateTimeException e) {
+                throw new IllegalArgumentException("invalid encoded OffsetTime", e);
+            }
+            return OffsetTime.of(localTime, offset);
+          });
     }
 
 // Encoding
@@ -40,7 +50,11 @@ public class OffsetTimeEncoding extends Concat2Encoding<OffsetTime, Long, ZoneOf
     @Override
     public OffsetTime fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return OffsetTime.parse(string);
+        try {
+            return OffsetTime.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid OffsetTime", e);
+        }
     }
 
     @Override

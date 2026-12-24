@@ -12,9 +12,11 @@ import io.permazen.util.LongEncoder;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.OptionalInt;
 
 /**
@@ -39,7 +41,11 @@ public class LocalDateTimeEncoding extends AbstractEncoding<LocalDateTime> {
 
     @Override
     public LocalDateTime read(InputStream input) throws IOException {
-        return LocalDateTime.ofEpochSecond(LongEncoder.read(input), LongEncoder.readInt(input), ZoneOffset.UTC);
+        try {
+            return LocalDateTime.ofEpochSecond(LongEncoder.read(input), LongEncoder.readInt(input), ZoneOffset.UTC);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid encoded LocalDateTime", e);
+        }
     }
 
     @Override
@@ -59,7 +65,11 @@ public class LocalDateTimeEncoding extends AbstractEncoding<LocalDateTime> {
     @Override
     public LocalDateTime fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return LocalDateTime.parse(string);
+        try {
+            return LocalDateTime.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid LocalDateTime", e);
+        }
     }
 
     @Override

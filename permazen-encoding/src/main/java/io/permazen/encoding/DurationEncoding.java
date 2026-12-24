@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.time.Duration;
+import java.time.format.DateTimeParseException;
 import java.util.OptionalInt;
 
 /**
@@ -37,7 +38,11 @@ public class DurationEncoding extends AbstractEncoding<Duration> {
 
     @Override
     public Duration read(InputStream input) throws IOException {
-        return Duration.ofSeconds(LongEncoder.read(input), LongEncoder.readInt(input));
+        try {
+            return Duration.ofSeconds(LongEncoder.read(input), LongEncoder.readInt(input));
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException("invalid encoded Duration", e);
+        }
     }
 
     @Override
@@ -56,7 +61,11 @@ public class DurationEncoding extends AbstractEncoding<Duration> {
     @Override
     public Duration fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return Duration.parse(string);
+        try {
+            return Duration.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid Duration", e);
+        }
     }
 
     @Override

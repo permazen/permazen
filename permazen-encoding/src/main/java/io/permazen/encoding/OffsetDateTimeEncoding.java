@@ -7,9 +7,11 @@ package io.permazen.encoding;
 
 import com.google.common.base.Preconditions;
 
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 
 /**
  * Non-null {@link OffsetDateTime} type.
@@ -26,7 +28,14 @@ public class OffsetDateTimeEncoding extends Concat2Encoding<OffsetDateTime, Inst
 
     public OffsetDateTimeEncoding() {
         super(OffsetDateTime.class, new InstantEncoding(), new ZoneOffsetEncoding(),
-          OffsetDateTime::toInstant, OffsetDateTime::getOffset, OffsetDateTime::ofInstant);
+          OffsetDateTime::toInstant, OffsetDateTime::getOffset,
+          (instant, zone) -> {
+            try {
+                return OffsetDateTime.ofInstant(instant, zone);
+            } catch (DateTimeException e) {
+                throw new IllegalArgumentException("invalid encoded OffsetDateTime", e);
+            }
+          });
     }
 
 // Encoding
@@ -34,7 +43,11 @@ public class OffsetDateTimeEncoding extends Concat2Encoding<OffsetDateTime, Inst
     @Override
     public OffsetDateTime fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return OffsetDateTime.parse(string);
+        try {
+            return OffsetDateTime.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid OffsetDateTime", e);
+        }
     }
 
     @Override

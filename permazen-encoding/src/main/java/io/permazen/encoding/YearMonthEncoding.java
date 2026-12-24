@@ -12,7 +12,9 @@ import io.permazen.util.LongEncoder;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.DateTimeException;
 import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.OptionalInt;
 
 /**
@@ -37,7 +39,11 @@ public class YearMonthEncoding extends AbstractEncoding<YearMonth> {
 
     @Override
     public YearMonth read(InputStream input) throws IOException {
-        return YearMonth.of(LongEncoder.readInt(input), LongEncoder.readInt(input));
+        try {
+            return YearMonth.of(LongEncoder.readInt(input), LongEncoder.readInt(input));
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid encoded YearMonth", e);
+        }
     }
 
     @Override
@@ -56,7 +62,11 @@ public class YearMonthEncoding extends AbstractEncoding<YearMonth> {
     @Override
     public YearMonth fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return YearMonth.parse(string);
+        try {
+            return YearMonth.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid YearMonth", e);
+        }
     }
 
     @Override

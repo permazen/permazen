@@ -12,6 +12,7 @@ import io.permazen.util.LongEncoder;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.DateTimeException;
 import java.time.ZoneOffset;
 import java.util.OptionalInt;
 
@@ -38,9 +39,12 @@ public class ZoneOffsetEncoding extends AbstractEncoding<ZoneOffset> {
 
     @Override
     public ZoneOffset read(InputStream input) throws IOException {
-        final long value = LongEncoder.read(input);
-        Preconditions.checkArgument((int)value == value, "invalid encoded ZoneOffset");
-        return ZoneOffset.ofTotalSeconds(-(int)value);
+        final int value = LongEncoder.readInt(input);
+        try {
+            return ZoneOffset.ofTotalSeconds(-value);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid encoded ZoneOffset", e);
+        }
     }
 
     @Override
@@ -57,7 +61,11 @@ public class ZoneOffsetEncoding extends AbstractEncoding<ZoneOffset> {
     @Override
     public ZoneOffset fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return ZoneOffset.of(string);
+        try {
+            return ZoneOffset.of(string);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid ZoneOffset", e);
+        }
     }
 
     @Override

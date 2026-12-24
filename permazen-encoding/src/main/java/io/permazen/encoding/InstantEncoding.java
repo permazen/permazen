@@ -12,7 +12,9 @@ import io.permazen.util.LongEncoder;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.OptionalInt;
 
 /**
@@ -37,7 +39,11 @@ public class InstantEncoding extends AbstractEncoding<Instant> {
 
     @Override
     public Instant read(InputStream input) throws IOException {
-        return Instant.ofEpochSecond(LongEncoder.read(input), LongEncoder.readInt(input));
+        try {
+            return Instant.ofEpochSecond(LongEncoder.read(input), LongEncoder.readInt(input));
+        } catch (DateTimeException | ArithmeticException e) {
+            throw new IllegalArgumentException("invalid encoded Instant", e);
+        }
     }
 
     @Override
@@ -55,7 +61,11 @@ public class InstantEncoding extends AbstractEncoding<Instant> {
     @Override
     public Instant fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return Instant.parse(string);
+        try {
+            return Instant.parse(string);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("invalid Instant", e);
+        }
     }
 
     @Override
