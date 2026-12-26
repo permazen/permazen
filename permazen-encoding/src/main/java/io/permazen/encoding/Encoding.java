@@ -271,7 +271,7 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializab
      *
      * @param value actual value, never null
      * @return string encoding of {@code value} acceptable to {@link #fromString fromString()}
-     * @throws IllegalArgumentException if {@code value} is null
+     * @throws IllegalArgumentException if {@code value} is null or not valid for this encoding
      * @see <a href="http://www.w3.org/TR/REC-xml/#charsets">The XML 1.0 Specification</a>
      */
     String toString(T value);

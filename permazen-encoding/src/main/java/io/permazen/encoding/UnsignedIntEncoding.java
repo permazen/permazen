@@ -56,18 +56,28 @@ public class UnsignedIntEncoding extends AbstractEncoding<Integer> {
     @Override
     public String toString(Integer value) {
         Preconditions.checkArgument(value != null, "null value");
+        Preconditions.checkArgument(value >= 0, "negative value");
         return String.valueOf(value);
     }
 
     @Override
     public Integer fromString(String string) {
         Preconditions.checkArgument(string != null, "null string");
-        return Primitive.INTEGER.parseValue(string);
+        final int value = Primitive.INTEGER.parseValue(string);
+        Preconditions.checkArgument(value >= 0, "negative value");
+        return value;
     }
 
     @Override
     public int compare(Integer value1, Integer value2) {
         return Integer.compare(value1, value2);
+    }
+
+    @Override
+    public Integer validate(Object obj) {
+        final int value = super.validate(obj);
+        Preconditions.checkArgument(value >= 0, "negative value");
+        return value;
     }
 
     @Override

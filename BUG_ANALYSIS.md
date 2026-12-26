@@ -920,7 +920,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** `UUIDEncoding` always encodes every `UUID` as exactly 16 bytes (`write()` writes two 8-byte longs and `skip()` calls `input.skipNBytes(16)`), yet `getFixedWidth()` returns `OptionalInt.empty()` instead of `OptionalInt.of(16)`, violating `Encoding.getFixedWidth()`'s contract for fixed-width encodings.
 - **Suggested Fix:** Return `OptionalInt.of(16)` from `UUIDEncoding.getFixedWidth()`.
 
-#### 22. [Low] UnsignedIntEncoding accepts negative values in validate(), fromString(), and toString()
+#### 22. [Low] UnsignedIntEncoding accepts negative values in validate(), fromString(), and toString() ✅
 
 - **Severity:** Low
 - **Category:** API Contract Violation
