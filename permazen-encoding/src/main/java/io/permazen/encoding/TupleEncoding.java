@@ -127,6 +127,16 @@ public abstract class TupleEncoding<T extends Tuple> extends AbstractEncoding<T>
         return 0;
     }
 
+    @SuppressWarnings("unchecked")
+    public T validate(Object obj) {
+        final T tuple = super.validate(obj);
+        final List<Object> values = tuple.asList();
+        Preconditions.checkArgument(values.size() == this.size, "wrong tuple size");
+        for (int i = 0; i < this.size; i++)
+            this.encodings.get(i).validate(values.get(i));
+        return tuple;
+    }
+
     @Override
     public boolean supportsNull() {
         return false;
