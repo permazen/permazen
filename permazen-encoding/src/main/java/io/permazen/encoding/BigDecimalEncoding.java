@@ -31,7 +31,9 @@ import java.util.OptionalInt;
  *
  * <p>
  * As a result, this class' {@link #compare compare()} method is consistent with {@link BigDecimal#equals BigDecimal.equals()},
- * unlike {@link BigDecimal}'s own {@link BigDecimal#compareTo compareTo()} method, which is not.
+ * unlike {@link BigDecimal}'s own {@link BigDecimal#compareTo compareTo()} method, which is not. However, it's not the
+ * case that this encoding {@link #sortsNaturally sortsNaturally()} because {@link BigDecimal}'s natural ordering compares
+ * instances as the same if they differ only in number of trailing zeroes after the decimal point.
  */
 public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
 
@@ -248,6 +250,6 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
 
     @Override
     public boolean sortsNaturally() {
-        return true;
+        return false;
     }
 }

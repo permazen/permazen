@@ -784,7 +784,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** NullSafeEncoding does not override `Encoding.validate(Object)`. It therefore inherits the default `Encoding.validate(Object)` implementation, which only checks `obj == null` and casts to the raw Java type, completely bypassing `this.inner.validate(obj)`. For example: (1) `EnumValueEncoding` (in `permazen-core`) extends `NullSafeEncoding<EnumValue>` wrapping `EnumValueBaseEncoding`, which validates that the `EnumValue`'s name and ordinal belong to the enum — `EnumValueEncoding.validate(new EnumValue("BOGUS", 999))` silently accepts the bogus enum value; (2) `PrimitiveWrapperEncoding<Long>` wraps `LongEncoding`, which widens `Byte`/`Short`/`Integer`/`Character` — `PrimitiveWrapperEncoding<Long>.validate(42)` rejects `Integer` instead of delegating; (3) wrapping any `ConvertedEncoding` or custom restricted `Encoding` in `NullSafeEncoding` silently skips all value validation in `validate()`.
 - **Suggested Fix:** Override `validate(Object obj)` in `NullSafeEncoding` as `return obj != null ? this.inner.validate(obj) : null;`.
 
-#### 5. [High] OffsetDateTimeEncoding, OffsetTimeEncoding, ZonedDateTimeEncoding, and BigDecimalEncoding falsely return sortsNaturally() == true
+#### 5. [High] OffsetDateTimeEncoding, OffsetTimeEncoding, ZonedDateTimeEncoding, and BigDecimalEncoding falsely return sortsNaturally() == true ✅
 
 - **Severity:** High
 - **Category:** Encoding/Ordering Bug

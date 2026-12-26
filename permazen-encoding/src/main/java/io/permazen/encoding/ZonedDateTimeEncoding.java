@@ -67,6 +67,6 @@ public class ZonedDateTimeEncoding extends Concat2Encoding<ZonedDateTime, Offset
 
     @Override
     public boolean sortsNaturally() {
-        return true;
+        return false;
     }
 }
