@@ -176,6 +176,11 @@ public class NullSafeEncoding<T> extends AbstractEncoding<T> {
         return inner.sortsNaturally();
     }
 
+    @Override
+    public T validate(Object obj) {
+        return obj == null ? null : this.inner.validate(obj);
+    }
+
     /**
      * Always returns true.
      *
