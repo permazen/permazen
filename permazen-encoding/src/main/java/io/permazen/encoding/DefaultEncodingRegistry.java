@@ -14,11 +14,9 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.function.Function;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * Permazen's default {@link EncodingRegistry}.
@@ -123,16 +121,15 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
             return encoding;
 
         // Try custom registries
-        encoding = this.customEncodingRegistries.stream()
-          .map(registry -> registry.getEncoding(encodingId))
-          .filter(Objects::nonNull)
-          .findFirst()
-          .orElse(null);
-        if (encoding != null)
-            this.register(encodingId, encoding);
+        for (EncodingRegistry customRegistry : this.customEncodingRegistries) {
+            if ((encoding = customRegistry.getEncoding(encodingId)) != null) {
+                this.register(encodingId, encoding, customRegistry.isDeprecated(encodingId));
+                return encoding;
+            }
+        }
 
-        // Done
-        return encoding;
+        // Not found
+        return null;
     }
 
     @Override
@@ -144,11 +141,18 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
             return encodingList;
 
         // Try custom registries
-        return this.customEncodingRegistries.stream()
-          .map(registry -> registry.getEncodings(typeToken))
-          .flatMap(List::stream)
-          .peek(encoding -> this.register(encoding.getEncodingId(), encoding))
-          .collect(Collectors.toList());
+        encodingList = new ArrayList<>();
+        for (EncodingRegistry customRegistry : this.customEncodingRegistries) {
+            final List<Encoding<T>> encodings = customRegistry.getEncodings(typeToken);
+            for (Encoding<T> encoding : encodings) {
+                final EncodingId encodingId = encoding.getEncodingId();
+                this.register(encodingId, encoding, customRegistry.isDeprecated(encodingId));
+                encodingList.add(encoding);
+            }
+        }
+
+        // Done
+        return encodingList;
     }
 
 // Internal Methods
@@ -227,7 +231,8 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
         this.addWrappedBuiltin(new StringEncoding());
 
         // Built-in types in java.math
-        this.addWrappedBuiltin(new BigDecimalEncoding(), "BigDecimal_2");
+        this.addWrappedBuiltin(new BigDecimalEncoding(true), "BigDecimal", true);
+        this.addWrappedBuiltin(new BigDecimalEncoding(false), "BigDecimal_2", false);
         this.addWrappedBuiltin(new BigIntegerEncoding());
 
         // Built-in types in java.io
@@ -269,18 +274,22 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
 
     private <T> void addBuiltin(Class<T> type, Function<EncodingId, ? extends Encoding<T>> ctor) {
         final Encoding<T> encoding = ctor.apply(EncodingIds.builtin(type.getSimpleName()));
+        this.addBuiltin(encoding, false);
+    }
+
+    private <T> void addBuiltin(Encoding<T> encoding, boolean deprecated) {
         Preconditions.checkArgument(encoding.supportsNull(), "encoding does not support null");
-        this.add(encoding);
+        this.add(encoding, deprecated);
     }
 
     private void addWrappedBuiltin(Encoding<?> encoding) {
         final Class<?> javaType = encoding.getTypeToken().getRawType();
-        this.addWrappedBuiltin(encoding, javaType.getSimpleName());
+        this.addWrappedBuiltin(encoding, javaType.getSimpleName(), false);
     }
 
-    private void addWrappedBuiltin(Encoding<?> encoding, String suffix) {
+    private void addWrappedBuiltin(Encoding<?> encoding, String suffix, boolean deprecated) {
         final EncodingId encodingId = EncodingIds.builtin(suffix);
-        this.addNullSafe(encodingId, encoding);
+        this.addNullSafe(encodingId, encoding, deprecated);
     }
 
     /**

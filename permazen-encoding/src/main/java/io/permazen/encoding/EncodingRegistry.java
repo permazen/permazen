@@ -112,26 +112,30 @@ public interface EncodingRegistry {
      *
      * @param typeToken encoding value type
      * @param <T> encoding value type
-     * @return unmodifiable list of {@link Encoding}s supporting Java values of type {@code typeToken}, possibly empty
+     * @return list of {@link Encoding}s supporting Java values of type {@code typeToken}, possibly empty
      * @throws IllegalArgumentException if {@code typeToken} is null
      */
     <T> List<Encoding<T>> getEncodings(TypeToken<T> typeToken);
 
     /**
-     * Get the unique {@link Encoding} in this registry that supports values of the given Java type.
+     * Get the {@link Encoding} in this registry that best supports values of the given Java type.
      *
      * <p>
      * The Java type must exactly match the {@link Encoding}'s {@linkplain Encoding#getTypeToken supported Java type}
-     * and there must be exactly one such {@link Encoding}, otherwise an {@link IllegalArgumentException} is thrown.
+     * and there must be exactly one such non-{@linkplain #isDeprecated deprecated} {@link Encoding}, otherwise an
+     * {@link IllegalArgumentException} is thrown.
      *
      * @param typeToken encoding value type
      * @param <T> encoding value type
      * @return {@link Encoding} supporting Java values of type {@code typeToken}
      * @throws IllegalArgumentException if {@code typeToken} is null
      * @throws IllegalArgumentException if no {@link Encoding}s supports {@code typeToken}
-     * @throws IllegalArgumentException if more than one {@link Encoding} supports {@code typeToken}
+     * @throws IllegalArgumentException if multiple {@link Encoding}s support {@code typeToken}
+     *  and it's not the case that all but one of them is deprecated
      */
     default <T> Encoding<T> getEncoding(TypeToken<T> typeToken) {
+
+        // Gather all matching encodings
         final List<Encoding<T>> encodings = this.getEncodings(typeToken);
         switch (encodings.size()) {
         case 0:
@@ -139,10 +143,39 @@ public interface EncodingRegistry {
         case 1:
             return encodings.get(0);
         default:
-            throw new IllegalArgumentException(String.format(
-              "multiple encodings support values of type %s: %s", typeToken, encodings));
+            break;
         }
+
+        // See if there's only one that's not deprecated; if so, return it
+        Encoding<T> theOne = null;
+        for (Encoding<T> candidate : encodings) {
+            if (this.isDeprecated(candidate.getEncodingId()))
+                continue;
+            if (theOne == null)
+                theOne = candidate;
+            else {
+                theOne = null;
+                break;
+            }
+        }
+        if (theOne != null)
+            return theOne;
+
+        // Ambiguous situation
+        throw new IllegalArgumentException(String.format("multiple encodings support values of type %s: %s", typeToken, encodings));
     }
+
+    /**
+     * Determine whether the encoding identified by the given {@link EncodingId} is deprecated in this registry.
+     *
+     * <p>
+     * If there is no such encoding registered with this instance, this method should return false.
+     *
+     * @param encodingId the ID of some encoding obtained from this instance
+     * @return true if the corresponding encoding is recognized and marked as deprecated
+     * @throws IllegalArgumentException if {@code encodingId} is null
+     */
+    boolean isDeprecated(EncodingId encodingId);
 
     /**
      * Get the unique {@link Encoding} in this registry that supports values of the given Java type.
