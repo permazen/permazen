@@ -16,7 +16,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 
 /**
  * Permazen's default {@link EncodingRegistry}.
@@ -231,7 +230,7 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
         this.addWrappedBuiltin(new StringEncoding());
 
         // Built-in types in java.math
-        this.addWrappedBuiltin(new BigDecimalEncoding(true), "BigDecimal", true);
+        this.addWrappedBuiltin(new BigDecimalEncoding(true), "BigDecimal", true);       // deprecated
         this.addWrappedBuiltin(new BigDecimalEncoding(false), "BigDecimal_2", false);
         this.addWrappedBuiltin(new BigIntegerEncoding());
 
@@ -247,7 +246,8 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
         this.addWrappedBuiltin(new DoubleSummaryStatisticsEncoding());
 
         // Built-in types in java.util.regex
-        this.addBuiltin(Pattern.class, PatternEncoding::new);
+        this.addBuiltin(new OldPatternEncoding(EncodingIds.builtin("Pattern")), true);  // deprecated
+        this.addWrappedBuiltin(new PatternEncoding(), "Pattern_2", false);
 
         // Built-in types in java.net
         this.addWrappedBuiltin(new Inet4AddressEncoding());

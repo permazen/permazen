@@ -424,17 +424,34 @@ public class EncodingTest extends TestSupport {
                 null
             }},
 
-            {   Pattern.class.getSimpleName(), new Pattern[] {
+            {   "Pattern_2", new Pattern[] {
 
                 Pattern.compile("!_)(*&^%$#@!~", Pattern.LITERAL),
 
+                Pattern.compile("(?x)foo\n# bar", Pattern.CASE_INSENSITIVE),
+
                 Pattern.compile("(foo)?(bar)?"),
                 Pattern.compile("(foo)?(bar)?", Pattern.LITERAL),
+
+                Pattern.compile("\\Q{2"),
+                Pattern.compile("\\Q{2", Pattern.UNIX_LINES),
+                Pattern.compile("\\Q{2", Pattern.CASE_INSENSITIVE),
+                Pattern.compile("\\Q{2", Pattern.COMMENTS),
+                Pattern.compile("\\Q{2", Pattern.MULTILINE),
+                Pattern.compile("\\Q{2", Pattern.LITERAL),
+                Pattern.compile("\\Q{2", Pattern.DOTALL),
+                Pattern.compile("\\Q{2", Pattern.UNICODE_CASE),
+                Pattern.compile("\\Q{2", Pattern.CANON_EQ),
+                Pattern.compile("\\Q{2", Pattern.UNICODE_CHARACTER_CLASS),
+
+                Pattern.compile("\\{1"),
 
                 Pattern.compile("^.*([\\s@]+)$"),
                 Pattern.compile("^.*([\\s@]+)$",
                   Pattern.DOTALL
                   | Pattern.COMMENTS),
+
+                Pattern.compile("a\nb", Pattern.CASE_INSENSITIVE),
 
                 Pattern.compile("ab*c"),
                 Pattern.compile("ab*c",
@@ -447,6 +464,8 @@ public class EncodingTest extends TestSupport {
                   | Pattern.UNICODE_CASE
                   | Pattern.UNICODE_CHARACTER_CLASS
                   | Pattern.UNIX_LINES),
+
+                Pattern.compile("foo\nbar", Pattern.COMMENTS),
 
                 null
             }},
