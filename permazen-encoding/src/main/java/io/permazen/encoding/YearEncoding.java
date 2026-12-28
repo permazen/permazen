@@ -74,8 +74,7 @@ public class YearEncoding extends AbstractEncoding<Year> {
         if (value < 0) {
             value = -value;
             sign = "-";
-        }
-        if (value > 9999)
+        } else if (value > 9999)
             sign = "+";
         return String.format("%s%04d", sign, value);
     }

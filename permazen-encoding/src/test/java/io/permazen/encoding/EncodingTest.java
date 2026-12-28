@@ -530,6 +530,11 @@ public class EncodingTest extends TestSupport {
                 Year.now())
             },
 
+            {   Year.class.getSimpleName(), new Year[] {
+                Year.of(-10000),
+                Year.of(10000)
+            }},
+
             {   ZoneOffset.class.getSimpleName(), this.genSorted(
                 () -> ZoneOffset.ofTotalSeconds(this.randomOffsetSeconds()),
                 ZoneOffset.UTC,
