@@ -808,7 +808,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** YearEncoding.toString(Year) uses two sequential `if` statements instead of `if / else if`: for any negative year < -9999 (i.e. Year.MIN_VALUE through -10000), the first `if (value < 0)` negates `value` to a positive integer > 9999 and sets `sign = "-"`, and then the subsequent `if (value > 9999)` unconditionally overwrites `sign` with `"+"`. As a result, `toString(Year.of(-10000))` produces `"+10000"` instead of `"-10000"`, and `fromString(toString(Year.of(-10000)))` silently returns `Year.of(+10000)` (silent data corruption).
 - **Suggested Fix:** Change `if (value > 9999)` on line 68 to `else if (value > 9999)` so negative years retain their `"-"` sign.
 
-#### 8. [Medium] ArrayEncoding.fromString() does not reject null elements for non-null element encodings, causing NPE on primitive arrays
+#### 8. [Medium] ArrayEncoding.fromString() does not reject null elements for non-null element encodings, causing NPE on primitive arrays ✅
 
 - **Severity:** Medium
 - **Category:** NullPointerException

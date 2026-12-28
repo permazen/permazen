@@ -77,6 +77,10 @@ public abstract class ArrayEncoding<T, E> extends AbstractEncoding<T> {
     @SuppressWarnings("unchecked")
     public T fromString(String string) {
         final String[] elements = ArrayEncoding.fromArrayString(string);
+        if (!this.elementEncoding.supportsNull()) {
+            for (String element : elements)
+                Preconditions.checkArgument(element != null, "invalid null array element");
+        }
         final ArrayList<E> list = new ArrayList<>(elements.length);
         for (String element : elements)
             list.add(element != null ? this.elementEncoding.fromString(element) : null);
