@@ -816,7 +816,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** `ArrayEncoding.fromString()` (lines 78-84) adds `null` to `list` whenever `ArrayEncoding.fromArrayString()` parses a `null` token, without checking `this.elementEncoding.supportsNull()`. For all primitive array encodings (`BooleanArrayEncoding`, `ByteArrayEncoding`, `ShortArrayEncoding`, `CharacterArrayEncoding`, `IntegerArrayEncoding`, `LongArrayEncoding`, `FloatArrayEncoding`, `DoubleArrayEncoding`), passing `"[ null ]"` throws `NullPointerException` inside Guava's `Ints.toArray(list)` / `Booleans.toArray(list)` / etc. instead of `IllegalArgumentException`. For `ObjectArrayEncoding` wrapping a non-null `elementEncoding`, `fromString("[ null ]")` silently succeeds and returns an invalid array containing `null`.
 - **Suggested Fix:** When `element == null` in `ArrayEncoding.fromString()`, check `Preconditions.checkArgument(this.elementEncoding.supportsNull(), "invalid null array element");` before adding `null` to `list`.
 
-#### 9. [Medium] BigDecimalEncoding overflows int when computing exponent and rejects extreme valid scales/exponents on read
+#### 9. [Medium] BigDecimalEncoding overflows int when computing exponent and rejects extreme valid scales/exponents on read ✅
 
 - **Severity:** Medium
 - **Category:** Encoding/Ordering Bug

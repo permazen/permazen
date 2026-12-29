@@ -754,6 +754,9 @@ public class EncodingTest extends TestSupport {
                 new BigDecimal("9999999999999999999999999999999999999e10"),
                 new BigDecimal("9999999999999999999999999999999999999e100"),
                 new BigDecimal("9999999999999999999999999999999999999e1000"),
+                new BigDecimal(BigInteger.TEN, Integer.MIN_VALUE),
+                new BigDecimal("10E+2147483648"),
+                new BigDecimal("100E+2147483647"),
             }},
 
         };

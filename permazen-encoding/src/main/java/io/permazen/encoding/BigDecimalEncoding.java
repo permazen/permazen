@@ -105,7 +105,8 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
         }
 
         // Read exponent
-        int exponent = LongEncoder.readInt(input);
+        long exponent = LongEncoder.read(input);
+        Preconditions.checkArgument(exponent != Long.MIN_VALUE, "invalid encoded BigDecimal");
         if (negative)
             exponent = -exponent;
 
@@ -128,8 +129,8 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
             }
         }
         final BigInteger unscaledValue = new BigInteger(digits.toString());
-        final long scale = digits.length() - 1 - exponent;
-        Preconditions.checkArgument(scale >= -Integer.MAX_VALUE && scale <= Integer.MAX_VALUE, "invalid encoded BigDecimal");
+        final long scale = (long)digits.length() - 1L - exponent;
+        Preconditions.checkArgument((int)scale == scale, "invalid encoded BigDecimal");
         BigDecimal value = new BigDecimal(unscaledValue, (int)scale);
         return negative ? value.negate() : value;
     }
@@ -164,7 +165,7 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
             digits = new String(array);
         } else
             digits = value.unscaledValue().toString();
-        exponent = digits.length() - 1 - value.scale();
+        exponent = (long)digits.length() - 1L - (long)value.scale();
 
         // Write sign byte
         output.write(negative ? FLAG_NEGATIVE : FLAG_POSITIVE);
@@ -214,7 +215,7 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
         }
         LongEncoder.skip(input);
         while (true) {
-            int value = input.read();
+            final int value = input.read();
             if (value == -1)
                 throw new EOFException();
             if (((value ^ flip) & 0x0f) == 0)
