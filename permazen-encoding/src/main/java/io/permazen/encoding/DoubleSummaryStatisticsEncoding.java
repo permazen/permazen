@@ -5,6 +5,10 @@
 
 package io.permazen.encoding;
 
+import com.google.common.base.Converter;
+
+import io.permazen.tuple.Tuple4;
+
 import java.util.DoubleSummaryStatistics;
 
 /**
@@ -19,6 +23,10 @@ import java.util.DoubleSummaryStatistics;
 public class DoubleSummaryStatisticsEncoding extends Concat4Encoding<DoubleSummaryStatistics, Double, Long, Double, Double> {
 
     private static final long serialVersionUID = -1637830934776137662L;
+    private static final Converter<DoubleSummaryStatistics, Tuple4<Double, Long, Double, Double>> CONVERTER
+      = ConvertedEncoding.converterFrom(DoubleSummaryStatisticsEncoding::toTuple, DoubleSummaryStatisticsEncoding::toValue);
+
+// Constructor
 
     public DoubleSummaryStatisticsEncoding() {
         super(DoubleSummaryStatistics.class,
@@ -26,10 +34,16 @@ public class DoubleSummaryStatisticsEncoding extends Concat4Encoding<DoubleSumma
           new LongEncoding(null),
           new DoubleEncoding(null),
           new DoubleEncoding(null),
-          DoubleSummaryStatistics::getSum,
-          DoubleSummaryStatistics::getCount,
-          DoubleSummaryStatistics::getMin,
-          DoubleSummaryStatistics::getMax,
-          tuple -> new DoubleSummaryStatistics(tuple.getValue2(), tuple.getValue3(), tuple.getValue4(), tuple.getValue1()));
+          DoubleSummaryStatisticsEncoding.CONVERTER);
+    }
+
+// Conversion
+
+    private static Tuple4<Double, Long, Double, Double> toTuple(DoubleSummaryStatistics value) {
+        return new Tuple4<>(value.getSum(), value.getCount(), value.getMin(), value.getMax());
+    }
+
+    private static DoubleSummaryStatistics toValue(Tuple4<Double, Long, Double, Double> tuple) {
+        return new DoubleSummaryStatistics(tuple.getValue2(), tuple.getValue3(), tuple.getValue4(), tuple.getValue1());
     }
 }

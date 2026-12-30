@@ -5,7 +5,10 @@
 
 package io.permazen.encoding;
 
+import com.google.common.base.Converter;
 import com.google.common.base.Preconditions;
+
+import io.permazen.tuple.Tuple2;
 
 import java.time.DateTimeException;
 import java.time.Instant;
@@ -25,17 +28,27 @@ import java.time.format.DateTimeParseException;
 public class OffsetDateTimeEncoding extends Concat2Encoding<OffsetDateTime, Instant, ZoneOffset> {
 
     private static final long serialVersionUID = -1216769026293613698L;
+    private static final Converter<OffsetDateTime, Tuple2<Instant, ZoneOffset>> CONVERTER
+      = ConvertedEncoding.converterFrom(OffsetDateTimeEncoding::toTuple, OffsetDateTimeEncoding::toValue);
+
+// Constructor
 
     public OffsetDateTimeEncoding() {
-        super(OffsetDateTime.class, new InstantEncoding(), new ZoneOffsetEncoding(),
-          OffsetDateTime::toInstant, OffsetDateTime::getOffset,
-          (instant, zone) -> {
-            try {
-                return OffsetDateTime.ofInstant(instant, zone);
-            } catch (DateTimeException e) {
-                throw new IllegalArgumentException("invalid encoded OffsetDateTime", e);
-            }
-          });
+        super(OffsetDateTime.class, new InstantEncoding(), new ZoneOffsetEncoding(), OffsetDateTimeEncoding.CONVERTER);
+    }
+
+// Conversion
+
+    private static Tuple2<Instant, ZoneOffset> toTuple(OffsetDateTime value) {
+        return new Tuple2<>(value.toInstant(), value.getOffset());
+    }
+
+    private static OffsetDateTime toValue(Tuple2<Instant, ZoneOffset> tuple) {
+        try {
+            return OffsetDateTime.ofInstant(tuple.getValue1(), tuple.getValue2());
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid encoded OffsetDateTime", e);
+        }
     }
 
 // Encoding

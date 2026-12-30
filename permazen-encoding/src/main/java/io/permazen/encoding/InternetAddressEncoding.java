@@ -26,15 +26,15 @@ import java.io.Serializable;
 public class InternetAddressEncoding extends StringConvertedEncoding<InternetAddress> {
 
     private static final long serialVersionUID = 289940859247032224L;
+    private static final Converter<InternetAddress, String> CONVERTER = new InternetAddressConverter();
 
     public InternetAddressEncoding(EncodingId encodingId) {
-        super(encodingId, InternetAddress.class, new InternetAddressConverter());
+        super(encodingId, InternetAddress.class, InternetAddressEncoding.CONVERTER);
     }
 
 // InternetAddressConverter
 
-    // This is a separate class instead of using Converter.from() to avoid early linkage to optional InternetAddress class
-    private static class InternetAddressConverter extends Converter<InternetAddress, String> implements Serializable {
+    private static final class InternetAddressConverter extends Converter<InternetAddress, String> implements Serializable {
 
         private static final long serialVersionUID = 3837763387234872160L;
 

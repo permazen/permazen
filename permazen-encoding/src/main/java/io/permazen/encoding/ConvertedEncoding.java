@@ -6,12 +6,14 @@
 package io.permazen.encoding;
 
 import com.google.common.base.Converter;
+import com.google.common.base.Function;
 import com.google.common.base.Preconditions;
 import com.google.common.reflect.TypeToken;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Serializable;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
 
@@ -203,5 +205,33 @@ public class ConvertedEncoding<T, S> extends AbstractEncoding<T> {
         return this.delegate.equals(that.delegate)
           && this.converter.equals(that.converter)
           && this.sortsNaturally == that.sortsNaturally;
+    }
+
+// Serializable stuff
+
+    /**
+     * Variant of {@link Converter#from Converter.from()} that requires the supplied {@link Function}s
+     * to be {@link Serializable}, which makes the resulting {@link Converter} also {@link Serializable}.
+     *
+     * <p>
+     * Subclasses should use this method instead of {@link Converter#from Converter.from()} when using
+     * lambda's to create {@link Converter}s to keep the class {@link Serializable}.
+     *
+     * @see {@link Converter#from Converter.from()}
+     */
+    @SuppressWarnings("unchecked")
+    public static <A, B> Converter<A, B> converterFrom(
+      SerializableFunction<? super A, ? extends B> forwardFunction,
+      SerializableFunction<? super B, ? extends A> backwardFunction) {
+        return Converter.from(forwardFunction, backwardFunction);
+    }
+
+    /**
+     * Variant of {@link Function} that is also {@link Serializable}.
+     *
+     * @see ConvertedEncoding#converterFrom ConvertedEncoding.converterFrom()
+     */
+    @FunctionalInterface
+    public interface SerializableFunction<T, R> extends Function<T, R>, Serializable {
     }
 }

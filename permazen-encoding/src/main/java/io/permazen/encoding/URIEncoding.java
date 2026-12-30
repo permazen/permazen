@@ -22,15 +22,21 @@ import java.net.URISyntaxException;
 public class URIEncoding extends StringConvertedEncoding<URI> {
 
     private static final long serialVersionUID = -7746505152033541526L;
+    private static final Converter<URI, String> CONVERTER = ConvertedEncoding.converterFrom(URI::toString, URIEncoding::toValue);
+
+// Constructor
 
     public URIEncoding(EncodingId encodingId) {
-        super(encodingId, URI.class,
-          Converter.from(URI::toString, string -> {
-            try {
-                return new URI(string);
-            } catch (URISyntaxException e) {
-                throw new IllegalArgumentException(String.format("invalid URI \"%s\"", string), e);
-            }
-        }));
+        super(encodingId, URI.class, URIEncoding.CONVERTER);
+    }
+
+// Conversion
+
+    private static URI toValue(String string) {
+        try {
+            return new URI(string);
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException(String.format("invalid URI \"%s\"", string), e);
+        }
     }
 }

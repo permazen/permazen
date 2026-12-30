@@ -19,9 +19,11 @@ import java.time.ZoneId;
 public class ZoneIdEncoding extends StringConvertedEncoding<ZoneId> {
 
     private static final long serialVersionUID = -4059733969700779261L;
+    private static final Converter<ZoneId, String> CONVERTER
+      = ConvertedEncoding.converterFrom(zoneId -> zoneId.normalized().getId(), ZoneIdEncoding::parse);
 
     public ZoneIdEncoding(EncodingId encodingId) {
-        super(encodingId, ZoneId.class, Converter.from(zoneId -> zoneId.normalized().getId(), ZoneIdEncoding::parse));
+        super(encodingId, ZoneId.class, ZoneIdEncoding.CONVERTER);
     }
 
     private static ZoneId parse(String id) {

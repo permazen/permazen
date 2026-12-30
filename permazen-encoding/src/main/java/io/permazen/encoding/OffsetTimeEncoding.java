@@ -5,7 +5,10 @@
 
 package io.permazen.encoding;
 
+import com.google.common.base.Converter;
 import com.google.common.base.Preconditions;
+
+import io.permazen.tuple.Tuple2;
 
 import java.time.DateTimeException;
 import java.time.LocalTime;
@@ -29,20 +32,31 @@ public class OffsetTimeEncoding extends Concat2Encoding<OffsetTime, Long, ZoneOf
     private static final long NANOS_PER_SECOND = 1_000_000_000L;
 
     private static final long serialVersionUID = -42507926581583354L;
+    private static final Converter<OffsetTime, Tuple2<Long, ZoneOffset>> CONVERTER
+      = ConvertedEncoding.converterFrom(OffsetTimeEncoding::toTuple, OffsetTimeEncoding::toValue);
+
+// Constructor
 
     public OffsetTimeEncoding() {
-        super(OffsetTime.class, new LongEncoding(null), new ZoneOffsetEncoding(),
-          value -> value.toLocalTime().toNanoOfDay() - value.getOffset().getTotalSeconds() * NANOS_PER_SECOND,
-          OffsetTime::getOffset,
-          (nanos, offset) -> {
-            final LocalTime localTime;
-            try {
-                localTime = LocalTime.ofNanoOfDay(nanos + offset.getTotalSeconds() * NANOS_PER_SECOND);
-            } catch (DateTimeException e) {
-                throw new IllegalArgumentException("invalid encoded OffsetTime", e);
-            }
-            return OffsetTime.of(localTime, offset);
-          });
+        super(OffsetTime.class, new LongEncoding(null), new ZoneOffsetEncoding(), OffsetTimeEncoding.CONVERTER);
+    }
+
+// Conversion
+
+    private static Tuple2<Long, ZoneOffset> toTuple(OffsetTime value) {
+        return new Tuple2<>(
+          value.toLocalTime().toNanoOfDay() - value.getOffset().getTotalSeconds() * NANOS_PER_SECOND,
+          value.getOffset());
+    }
+
+    private static OffsetTime toValue(Tuple2<Long, ZoneOffset> tuple) {
+        final LocalTime localTime;
+        try {
+            localTime = LocalTime.ofNanoOfDay(tuple.getValue1() + tuple.getValue2().getTotalSeconds() * NANOS_PER_SECOND);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("invalid encoded OffsetTime", e);
+        }
+        return OffsetTime.of(localTime, tuple.getValue2());
     }
 
 // Encoding

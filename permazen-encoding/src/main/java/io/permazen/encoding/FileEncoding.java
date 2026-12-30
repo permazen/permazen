@@ -18,8 +18,9 @@ import java.io.File;
 public class FileEncoding extends StringConvertedEncoding<File> {
 
     private static final long serialVersionUID = -8784371602920299513L;
+    private static final Converter<File, String> CONVERTER = ConvertedEncoding.converterFrom(File::toString, File::new);
 
     public FileEncoding(EncodingId encodingId) {
-        super(encodingId, File.class, Converter.from(File::toString, File::new));
+        super(encodingId, File.class, FileEncoding.CONVERTER);
     }
 }

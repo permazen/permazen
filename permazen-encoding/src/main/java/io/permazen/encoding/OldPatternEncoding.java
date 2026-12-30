@@ -27,7 +27,8 @@ import java.util.regex.Pattern;
 public class OldPatternEncoding extends StringConvertedEncoding<Pattern> {
 
     private static final long serialVersionUID = -6406385779194286899L;
-    private static final Converter<Pattern, String> CONVERTER = Converter.from(Pattern::toString, Pattern::compile);
+    private static final Converter<Pattern, String> CONVERTER
+      = ConvertedEncoding.converterFrom(Pattern::toString, Pattern::compile);
 
     public OldPatternEncoding(EncodingId encodingId) {
         super(encodingId, Pattern.class, OldPatternEncoding.CONVERTER);

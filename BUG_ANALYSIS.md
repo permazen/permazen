@@ -824,7 +824,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** In BigDecimalEncoding.write(), `exponent = digits.length() - 1 - value.scale()` (line 143) performs 32-bit `int` arithmetic before widening to `long`. For valid `BigDecimal` values with large negative scales such as `new BigDecimal(BigInteger.TEN, Integer.MIN_VALUE)` or `new BigDecimal("100E+2147483647")`, `digits.length() - 1 - value.scale()` overflows `int` to a negative number (e.g., `-2147483647`), writing a corrupted negative exponent that mis-sorts the value and fails decoding. Additionally, `read()` checks `exponent >= -Integer.MAX_VALUE && exponent <= Integer.MAX_VALUE` (line 90) and `scale >= -Integer.MAX_VALUE && scale <= Integer.MAX_VALUE` (line 112), which erroneously rejects valid `BigDecimal` values with `scale == Integer.MIN_VALUE` or whose true `long` exponent `(long)digits.length() - 1 - scale` exceeds `Integer.MAX_VALUE` (e.g., `100E+2147483647` has exponent `2147483649L`).
 - **Suggested Fix:** Compute `exponent = (long)digits.length() - 1L - value.scale()` in `write()`. In `read()`, allow `scale >= Integer.MIN_VALUE && scale <= Integer.MAX_VALUE` and widen the `exponent` bounds check accordingly (also guarding against `exponent == Long.MIN_VALUE` before negating on line 89).
 
-#### 10. [Medium] Concat2/3/4/5Encoding subclasses and InternetAddressEncoding violate equals()/hashCode() (and Serializable) contracts
+#### 10. [Medium] Concat2/3/4/5Encoding subclasses and InternetAddressEncoding violate equals()/hashCode() (and Serializable) contracts ✅
 
 - **Severity:** Medium
 - **Category:** API Contract Violation
