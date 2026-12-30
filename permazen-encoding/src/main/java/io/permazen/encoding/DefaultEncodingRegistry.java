@@ -134,19 +134,18 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
     @Override
     public synchronized <T> List<Encoding<T>> getEncodings(TypeToken<T> typeToken) {
 
-        // See if we have it
-        List<Encoding<T>> encodingList = super.getEncodings(typeToken);
-        if (!encodingList.isEmpty())
-            return encodingList;
+        // Start with what we already have
+        final List<Encoding<T>> encodingList = new ArrayList<>(super.getEncodings(typeToken));
 
-        // Try custom registries
-        encodingList = new ArrayList<>();
+        // Check custom registries for any others not already registered
         for (EncodingRegistry customRegistry : this.customEncodingRegistries) {
             final List<Encoding<T>> encodings = customRegistry.getEncodings(typeToken);
             for (Encoding<T> encoding : encodings) {
                 final EncodingId encodingId = encoding.getEncodingId();
-                this.register(encodingId, encoding, customRegistry.isDeprecated(encodingId));
-                encodingList.add(encoding);
+                if (this.getEncoding(encodingId) == null) {
+                    this.register(encodingId, encoding, customRegistry.isDeprecated(encodingId));
+                    encodingList.add(encoding);
+                }
             }
         }
 
