@@ -59,7 +59,9 @@ public class BigDecimalEncoding extends AbstractEncoding<BigDecimal> {
      * Constructor.
      *
      * @param obsoleteFormat use the older, obsolete encoding that doesn't support zeroes with negative scale
+     * @deprecated The obsolete format does not support {@link BigDecimal#ZERO} with negative scale.
      */
+    @Deprecated(forRemoval = true, since = "5.3.0")
     public BigDecimalEncoding(boolean obsoleteFormat) {
         super(BigDecimal.class);
         this.obsoleteFormat = obsoleteFormat;

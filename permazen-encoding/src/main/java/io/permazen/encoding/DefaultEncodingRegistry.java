@@ -183,6 +183,7 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
     /**
      * Register Permazen's standard built-in encodings.
      */
+    @SuppressWarnings("removal")
     protected void addStandardBuiltinEncodings() {
 
         // Get primitive type EncodingId's
@@ -231,7 +232,7 @@ public class DefaultEncodingRegistry extends SimpleEncodingRegistry {
 
         // Built-in types in java.math
         this.addWrappedBuiltin(new BigDecimalEncoding(true), "BigDecimal", true);       // deprecated
-        this.addWrappedBuiltin(new BigDecimalEncoding(false), "BigDecimal_2", false);
+        this.addWrappedBuiltin(new BigDecimalEncoding(), "BigDecimal_2", false);
         this.addWrappedBuiltin(new BigIntegerEncoding());
 
         // Built-in types in java.io

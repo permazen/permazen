@@ -19,7 +19,11 @@ import java.util.regex.Pattern;
  * <b>Note:</b> equality is defined by this encoder as having exactly equal pattern strings.
  * This is not consistent with the method {@link Pattern#equals Pattern.equals()}, which is not implemented
  * and therefore defaults to object identity.
+ *
+ * @deprecated This encoding does not preserve {@link Pattern#flags flags()} associated with the {@link Pattern}.
+ *  Use {@link PatternEncoding} instead.
  */
+@Deprecated(forRemoval = true, since = "5.3.0")
 public class OldPatternEncoding extends StringConvertedEncoding<Pattern> {
 
     private static final long serialVersionUID = -6406385779194286899L;
