@@ -18,6 +18,10 @@ import java.util.IntSummaryStatistics;
  * Null values are not supported by this class and there is no default value.
  *
  * <p>
+ * Note: values that can't be round-tripped through
+ * {@link IntSummaryStatistics#IntSummaryStatistics(long, int, int, long)} are not supported.
+ *
+ * <p>
  * Instances are ordered by sum, count, min, max.
  */
 public class IntSummaryStatisticsEncoding extends Concat4Encoding<IntSummaryStatistics, Long, Long, Integer, Integer> {
@@ -45,5 +49,18 @@ public class IntSummaryStatisticsEncoding extends Concat4Encoding<IntSummaryStat
 
     private static IntSummaryStatistics toValue(Tuple4<Long, Long, Integer, Integer> tuple) {
         return new IntSummaryStatistics(tuple.getValue2(), tuple.getValue3(), tuple.getValue4(), tuple.getValue1());
+    }
+
+// Encoding
+
+    @Override
+    public IntSummaryStatistics validate(Object obj) {
+        final IntSummaryStatistics value = super.validate(obj);
+        try {
+            new IntSummaryStatistics(value.getCount(), value.getMin(), value.getMax(), value.getSum());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(String.format("unsupported value of type %s", obj.getClass().getName()), e);
+        }
+        return value;
     }
 }

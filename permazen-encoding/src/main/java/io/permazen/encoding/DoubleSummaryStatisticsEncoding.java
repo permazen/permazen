@@ -18,6 +18,10 @@ import java.util.DoubleSummaryStatistics;
  * Null values are not supported by this class and there is no default value.
  *
  * <p>
+ * Note: values that can't be round-tripped through
+ * {@link DoubleSummaryStatistics#DoubleSummaryStatistics(long, double, double, double)} are not supported.
+ *
+ * <p>
  * Instances are ordered by sum, count, min, max.
  */
 public class DoubleSummaryStatisticsEncoding extends Concat4Encoding<DoubleSummaryStatistics, Double, Long, Double, Double> {
@@ -45,5 +49,18 @@ public class DoubleSummaryStatisticsEncoding extends Concat4Encoding<DoubleSumma
 
     private static DoubleSummaryStatistics toValue(Tuple4<Double, Long, Double, Double> tuple) {
         return new DoubleSummaryStatistics(tuple.getValue2(), tuple.getValue3(), tuple.getValue4(), tuple.getValue1());
+    }
+
+// Encoding
+
+    @Override
+    public DoubleSummaryStatistics validate(Object obj) {
+        final DoubleSummaryStatistics value = super.validate(obj);
+        try {
+            new DoubleSummaryStatistics(value.getCount(), value.getMin(), value.getMax(), value.getSum());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(String.format("unsupported value of type %s", obj.getClass().getName()), e);
+        }
+        return value;
     }
 }

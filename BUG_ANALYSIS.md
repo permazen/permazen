@@ -840,7 +840,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** `DefaultEncodingRegistry.getEncodings(TypeToken)` has two defects: (1) Although the class Javadoc (lines 52-53) states that if multiple custom `EncodingRegistry` implementations advertise the same encoding, one will be chosen arbitrarily, `getEncodings()` streams all custom registries and calls `this.register(encoding.getEncodingId(), encoding)` in `.peek()` (line 150). Because `SimpleEncodingRegistry.register()` asserts `!this.byId.containsKey(encodingId)`, duplicate encoding IDs across custom registries throw `IllegalArgumentException("encoding ID is already registered")`. (2) If any encoding for `typeToken` is already registered in `this.byType` (e.g., a built-in encoding, or one of multiple custom encodings previously fetched via `getEncoding(EncodingId)`), `super.getEncodings(typeToken)` is non-empty and returns immediately (lines 142-144), hiding any additional custom encodings registered for the same Java type.
 - **Suggested Fix:** Deduplicate encodings by `EncodingId` (skipping already-registered IDs instead of throwing) in `getEncodings(TypeToken)`, and ensure custom registries are consulted (e.g. once per type or with tracking) even if a built-in or previously loaded encoding for the same `TypeToken` is already present in `this.byType`.
 
-#### 12. [Medium] DoubleSummaryStatisticsEncoding persists valid (+Inf, -Inf) statistics that crash on read()
+#### 12. [Medium] DoubleSummaryStatisticsEncoding persists valid (+Inf, -Inf) statistics that crash on read() ✅
 
 - **Severity:** Medium
 - **Category:** Encoding/Ordering Bug
