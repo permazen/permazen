@@ -321,6 +321,7 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware<T>, Seriali
      * @param <S> source encoding
      * @return {@code value} converted to this instance's type
      * @throws IllegalArgumentException if the conversion fails
+     * @throws IllegalArgumentException if {@code encoding} is null
      */
     default <S> T convert(Encoding<S> encoding, S value) {
         Preconditions.checkArgument(encoding != null, "null encoding");
