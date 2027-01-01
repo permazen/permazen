@@ -71,6 +71,11 @@ public class DateEncoding extends AbstractEncoding<Date> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return true;
     }

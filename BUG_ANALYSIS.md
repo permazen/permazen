@@ -856,7 +856,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** In `EncodingId.java` line 40, the percent-encoding regex is written as `"(%[A-fa-f0-9]{2})"` with a lowercase `'f'` instead of uppercase `'F'`. The character range `A-f` matches ASCII 65..102 (`A`–`Z`, `[`, `\`, `]`, `^`, `_`, `` ` ``, `a`–`f`), accepting invalid non-hex percent encodings such as `"urn:ab:%[0"`. Because `getBaseId()`, `getArrayDimensions()`, and `getElementId()` (lines 89-114) locate the array suffix using `this.id.indexOf('[')`, an `EncodingId` containing `%[` in its NSS causes `getBaseId()` to truncate mid-NSS, `getArrayDimensions()` to return a bogus count, and `getElementId()` to fail or return a corrupted ID.
 - **Suggested Fix:** Fix line 40 to `private static final String PCT_ENCODED = "(%[A-Fa-f0-9]{2})";`.
 
-#### 14. [Medium] NullSafeEncoding.sortsNaturally() delegates to inner, causing NPE in AbstractMultiNavigableSet when sets contain null
+#### 14. [Medium] NullSafeEncoding.sortsNaturally() delegates to inner, causing NPE in AbstractMultiNavigableSet when sets contain null ✅
 
 - **Severity:** Medium
 - **Category:** NullPointerException

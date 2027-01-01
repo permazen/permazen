@@ -92,6 +92,11 @@ public class PeriodEncoding extends AbstractEncoding<Period> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return false;
     }

@@ -43,6 +43,11 @@ public class BitSetEncoding extends AbstractEncoding<BitSet> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return false;
     }

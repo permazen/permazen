@@ -150,6 +150,11 @@ public class StringEncoding extends AbstractEncoding<String> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean hasPrefix0x00() {
         return true;
     }

@@ -85,6 +85,11 @@ public class DurationEncoding extends AbstractEncoding<Duration> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return true;
     }

@@ -267,28 +267,41 @@ public final class NavigableSets {
         // Sanity check
         Preconditions.checkArgument(sets != null, "null sets");
 
-        // Grab the first comparator and verify all the others are the same as it
+        // Grab the first comparator and then verify all the others are consistent with it,
+        // but prefer a later comparator that supports nulls over a first one that doesn't.
         try (CloseableIterator<? extends NavigableSet<E>> i = CloseableIterator.wrap(sets.iterator())) {
-            Comparator<? super E> comparator = null;
+            Comparator<? super E> c1 = null;
             boolean haveComparator = false;
             while (i.hasNext()) {
                 final NavigableSet<E> set = i.next();
                 Preconditions.checkArgument(set != null, "null set");
+                final Comparator<? super E> c2 = set.comparator();
                 if (!haveComparator) {
-                    comparator = set.comparator();
+                    c1 = c2;
                     haveComparator = true;
-                } else if (!NavigableSets.sameComparator(comparator, set.comparator(), true)) {
-                    throw new IllegalArgumentException(String.format(
-                      "sets have unequal comparators: %s != %s", comparator, set.comparator()));
+                    continue;
                 }
+                if (NavigableSets.sameComparatorNonNull(c1, c2, true)) {
+                    final boolean supportsNull1 = NavigableSets.supportsNull(c1);
+                    final boolean supportsNull2 = NavigableSets.supportsNull(c2);
+                    if (!supportsNull2)
+                        continue;
+                    if (!supportsNull1) {
+                        c1 = c2;
+                        continue;
+                    }
+                    if (NavigableSets.sortsNullLast(c1) && NavigableSets.sortsNullLast(c2))
+                        continue;
+                }
+                throw new IllegalArgumentException(String.format("sets have unequal comparators: %s != %s", c1, c2));
             }
             Preconditions.checkArgument(haveComparator, "empty sets");
-            return comparator;
+            return c1;
         }
     }
 
-    // Try hard to find out if the two given comparators sort the same, where null means "sorts naturally"
-    private static boolean sameComparator(Comparator<?> c1, Comparator<?> c2, boolean tryReversed) {
+    // Try hard to find out if the given comparators sort non-null values the same, where null means "sorts naturally"
+    private static boolean sameComparatorNonNull(Comparator<?> c1, Comparator<?> c2, boolean tryReversed) {
         if (Objects.equals(c1, c2))
             return true;
         if (NavigableSets.sortsNaturally(c1) && NavigableSets.sortsNaturally(c2))
@@ -296,14 +309,22 @@ public final class NavigableSets {
         if (tryReversed
           && c1 != null
           && c2 != null
-          && NavigableSets.sameComparator(c1.reversed(), c2.reversed(), false))
+          && NavigableSets.sameComparatorNonNull(c1.reversed(), c2.reversed(), false))
             return true;
         return false;
     }
 
     private static boolean sortsNaturally(Comparator<?> comparator) {
         return comparator == null
-          || (comparator instanceof NaturalSortAware sortAware && sortAware.sortsNaturally())
+          || (comparator instanceof NaturalSortAware<?> sortAware && sortAware.sortsNaturally())
           || comparator.equals(Comparator.naturalOrder());
+    }
+
+    private static boolean supportsNull(Comparator<?> comparator) {
+        return comparator instanceof NaturalSortAware<?> sortAware && sortAware.supportsNull();
+    }
+
+    private static boolean sortsNullLast(Comparator<?> comparator) {
+        return comparator instanceof NaturalSortAware<?> sortAware && sortAware.sortsNullLast();
     }
 }

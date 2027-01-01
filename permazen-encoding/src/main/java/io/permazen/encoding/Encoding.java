@@ -46,7 +46,7 @@ import java.util.OptionalInt;
  *      In that case, {@link #sortsNaturally sortsNaturally()} should return true.
  *  <li>{@code null} may or may not be a supported value (see {@link #supportsNull}). If so, it must be fully supported value
  *      just like any other; for example, it must be handled by {@link #compare compare()} (typically null values sort last).
- *      Note that this is an additional requirement beyond what {@link Comparator} strictly requires.
+ *      Note this is an additional requirement beyond what {@link Comparator} strictly requires. See also {@link NaturalSortAware}.
  *  <li>There is a {@linkplain #getDefaultValue default value}. For types that support null, the default value must be null,
  *      and for types that don't support null, obviously the default value must not be null; however, an exception can be made
  *      for encodings that don't support null but also don't need default values, e.g., anonymous encodings that are always
@@ -73,7 +73,7 @@ import java.util.OptionalInt;
  * @param <T> The associated Java type
  * @see EncodingRegistry
  */
-public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializable {
+public interface Encoding<T> extends Comparator<T>, NaturalSortAware<T>, Serializable {
 
     /**
      * The maximum number of supported array dimensions ({@value #MAX_ARRAY_DIMENSIONS}).
@@ -391,6 +391,7 @@ public interface Encoding<T> extends Comparator<T>, NaturalSortAware, Serializab
      *
      * @return true if null is a valid value, otherwise false
      */
+    @Override
     boolean supportsNull();
 
     /**

@@ -90,6 +90,11 @@ public class YearEncoding extends AbstractEncoding<Year> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return true;
     }

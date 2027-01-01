@@ -38,6 +38,11 @@ public class BigIntegerEncoding extends AbstractEncoding<BigInteger> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean hasPrefix0x00() {
         return false;
     }

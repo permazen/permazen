@@ -85,6 +85,11 @@ public class InstantEncoding extends AbstractEncoding<Instant> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return true;
     }

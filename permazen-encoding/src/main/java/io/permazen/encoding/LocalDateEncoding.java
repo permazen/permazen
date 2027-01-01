@@ -83,6 +83,11 @@ public class LocalDateEncoding extends AbstractEncoding<LocalDate> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return true;
     }

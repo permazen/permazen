@@ -154,6 +154,11 @@ public class ConvertedEncoding<T, S> extends AbstractEncoding<T> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return this.delegate.sortsNullLast();
+    }
+
+    @Override
     public final boolean supportsNull() {
         return this.delegate.supportsNull();
     }

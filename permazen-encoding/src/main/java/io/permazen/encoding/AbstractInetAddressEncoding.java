@@ -116,6 +116,11 @@ abstract class AbstractInetAddressEncoding<T extends InetAddress> extends Abstra
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return false;
     }

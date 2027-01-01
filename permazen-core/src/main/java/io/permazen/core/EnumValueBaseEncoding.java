@@ -130,6 +130,11 @@ class EnumValueBaseEncoding extends AbstractEncoding<EnumValue> {
     }
 
     @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
+    @Override
     public boolean sortsNaturally() {
         return false;
     }

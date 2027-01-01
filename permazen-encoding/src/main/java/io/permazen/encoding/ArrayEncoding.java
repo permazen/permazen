@@ -125,6 +125,11 @@ public abstract class ArrayEncoding<T, E> extends AbstractEncoding<T> {
         return false;
     }
 
+    @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
     // Array classes do not implement Comparable
     @Override
     public boolean sortsNaturally() {

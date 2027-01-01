@@ -191,6 +191,11 @@ public class NullSafeEncoding<T> extends AbstractEncoding<T> {
         return true;
     }
 
+    @Override
+    public boolean sortsNullLast() {
+        return true;
+    }
+
     /**
      * Always returns true.
      *

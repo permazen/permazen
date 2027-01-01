@@ -157,8 +157,9 @@ public abstract class AbstractEncoding<T> implements Encoding<T>, Serializable {
           ^ Objects.hashCode(this.encodingId)
           ^ this.typeToken.hashCode()
           ^ (Boolean.hashCode(this.supportsNull()) << 1)
-          ^ (Boolean.hashCode(this.hasPrefix0x00()) << 2)
-          ^ (Boolean.hashCode(this.hasPrefix0xff()) << 3);
+          ^ (Boolean.hashCode(this.sortsNullLast()) << 2)
+          ^ (Boolean.hashCode(this.hasPrefix0x00()) << 3)
+          ^ (Boolean.hashCode(this.hasPrefix0xff()) << 4);
     }
 
     @Override
@@ -171,6 +172,7 @@ public abstract class AbstractEncoding<T> implements Encoding<T>, Serializable {
         return Objects.equals(this.encodingId, that.encodingId)
           && this.typeToken.equals(that.typeToken)
           && this.supportsNull() == that.supportsNull()
+          && this.sortsNullLast() == that.sortsNullLast()
           && this.hasPrefix0x00() == that.hasPrefix0x00()
           && this.hasPrefix0xff() == that.hasPrefix0xff();
     }

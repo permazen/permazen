@@ -142,6 +142,11 @@ public abstract class TupleEncoding<T extends Tuple> extends AbstractEncoding<T>
         return false;
     }
 
+    @Override
+    public boolean sortsNullLast() {
+        return false;
+    }
+
     // Tuple classes do not implement Comparable
     @Override
     public boolean sortsNaturally() {
