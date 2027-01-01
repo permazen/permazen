@@ -30,8 +30,8 @@ public class ShortEncoding extends IntegralEncoding<Short> {
 
     @Override
     public Short validate(Object obj) {
-        if (obj instanceof Byte)
-            return ((Number)obj).shortValue();
+        if (obj instanceof Byte b)
+            return b.shortValue();
         return super.validate(obj);
     }
 }

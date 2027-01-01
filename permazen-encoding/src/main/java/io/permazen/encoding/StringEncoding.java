@@ -189,8 +189,8 @@ public class StringEncoding extends AbstractEncoding<String> {
             return null;
 
         // Unwrap nullable types
-        if (type instanceof NullSafeEncoding)
-            type = ((NullSafeEncoding<S>)type).inner;
+        if (type instanceof NullSafeEncoding<S> nullSafe)
+            type = nullSafe.inner;
 
         // Special case for character
         if (value instanceof Character)

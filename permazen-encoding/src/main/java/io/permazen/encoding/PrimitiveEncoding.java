@@ -83,17 +83,16 @@ public abstract class PrimitiveEncoding<T> extends AbstractEncoding<T> {
     public <S> T convert(Encoding<S> type, S value) {
 
         // Unwrap primitive wrapper types
-        if (type instanceof PrimitiveWrapperEncoding) {
+        if (type instanceof PrimitiveWrapperEncoding<S> primWrap) {
             if (value == null) {
                 throw new IllegalArgumentException(String.format(
                   "can't convert null value into primitive type %s", this.primitive));
             }
-            type = ((PrimitiveWrapperEncoding<S>)type).inner;
+            type = primWrap.inner;
         }
 
         // Handle primitive types
-        if (type instanceof PrimitiveEncoding) {
-            final PrimitiveEncoding<S> primitiveType = (PrimitiveEncoding<S>)type;
+        if (type instanceof PrimitiveEncoding<S> primitiveType) {
             if (primitiveType instanceof NumberEncoding)
                 return this.convertNumber((Number)value);
             if (primitiveType instanceof BooleanEncoding)

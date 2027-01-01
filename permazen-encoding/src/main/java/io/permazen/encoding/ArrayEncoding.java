@@ -151,8 +151,8 @@ public abstract class ArrayEncoding<T, E> extends AbstractEncoding<T> {
             throw new IllegalArgumentException("invalid null value");
 
         // Unwrap nullable types
-        if (type instanceof NullSafeEncoding)
-            type = ((NullSafeEncoding<S>)type).inner;
+        if (type instanceof NullSafeEncoding<S> nullSafe)
+            type = nullSafe.inner;
 
         // For array types, try to convert element-by-element
         if (type instanceof ArrayEncoding)

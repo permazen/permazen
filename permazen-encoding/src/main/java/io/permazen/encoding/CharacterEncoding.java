@@ -90,8 +90,8 @@ public class CharacterEncoding extends PrimitiveEncoding<Character> {
     public <S> Character convert(Encoding<S> type, S value) {
 
         // Special case for a string of length one
-        if (value instanceof String && ((String)value).length() == 1)
-            return ((String)value).charAt(0);
+        if (value instanceof String string && string.length() == 1)
+            return string.charAt(0);
 
         // Defer to superclass
         return super.convert(type, value);

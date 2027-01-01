@@ -79,8 +79,8 @@ public class CharacterArrayEncoding extends ArrayEncoding<char[], Character> {
     public <S> char[] convert(Encoding<S> type, S value) {
 
         // Special case for String
-        if (value instanceof String)
-            return ((String)value).toCharArray();
+        if (value instanceof String string)
+            return string.toCharArray();
 
         // Defer to superclass
         return super.convert(type, value);
