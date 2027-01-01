@@ -848,7 +848,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** DoubleSummaryStatisticsEncoding encodes `(sum, count, min, max)` and decodes via `new DoubleSummaryStatistics(count, min, max, sum)` (line 33). A valid `DoubleSummaryStatistics` created via `accept(Double.POSITIVE_INFINITY)` followed by `accept(Double.NEGATIVE_INFINITY)` (or via finite values whose positive and negative sums overflow to `+Infinity` and `-Infinity`) has `count > 0`, non-NaN `min` and `max`, and `sum = Double.NaN`. `DoubleSummaryStatisticsEncoding.write()` succeeds and persists these values, but `read()` invokes JDK's 4-arg constructor `new DoubleSummaryStatistics(count, min, max, sum)`, which requires either 0 or all 3 of `{min, max, sum}` to be NaN and throws `IllegalArgumentException("Some, not all, of the minimum, maximum, or sum is NaN")`. Thus valid statistics written to the database cannot be read back.
 - **Suggested Fix:** Either detect `count > 0 && Double.isNaN(sum) && !Double.isNaN(min) && !Double.isNaN(max)` when reconstructing (e.g., if `min == -Infinity && max == +Infinity`, build via `accept(min)`/`accept(max)` or accept a custom reconstruction), or reject unrepresentable states in `validate()` before writing so unreadable records cannot be persisted.
 
-#### 13. [Medium] EncodingId percent-encoding regex typo `[A-fa-f0-9]` allows `[` in NSS and breaks array suffix parsing
+#### 13. [Medium] EncodingId percent-encoding regex typo `[A-fa-f0-9]` allows `[` in NSS and breaks array suffix parsing ✅
 
 - **Severity:** Medium
 - **Category:** Logic Bug

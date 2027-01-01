@@ -37,7 +37,7 @@ public class EncodingId implements Comparable<EncodingId>, Serializable {
 
     private static final String ALPHANUM = "[a-z0-9]";
     private static final String UNRESERVED = "[-._~A-Za-z0-9]";
-    private static final String PCT_ENCODED = "(%[A-fa-f0-9]{2})";
+    private static final String PCT_ENCODED = "(%[A-Fa-f0-9]{2})";
     private static final String SUB_DELIMS = "[!$&'()*+,;=]";
     private static final String LDH = "[-a-z0-9]";
     private static final String NID = "(" + ALPHANUM + "(" + LDH + "{0,30})" + ALPHANUM + ")";
