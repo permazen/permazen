@@ -864,7 +864,7 @@ _22 finding(s): 7 High, 11 Medium, 4 Low_
 - **Description:** NullSafeEncoding.sortsNaturally() returns `inner.sortsNaturally()` (lines 174-177), so `NullSafeEncoding` wrapping naturally-sorting types (such as String, Integer, Date, UUID, etc.) reports `sortsNaturally() == true`. However, `NullSafeEncoding` supports `null` values (sorting them last), whereas Java's natural ordering (`Comparator.naturalOrder()`) throws `NullPointerException` on `null`. Because `EncodingSet.comparator()` returns the `Encoding` directly and `AbstractMultiNavigableSet.normalize()` converts any comparator with `sortsNaturally() == true` to `null` (`Comparator.naturalOrder()`), performing `NavigableSets.union()`, `intersection()`, `difference()`, or `symmetricDifference()` on `EncodingSet`s (e.g. nullable indexed fields or sets containing `null`) throws `NullPointerException` whenever `null` is encountered during iteration or subset bounds checks.
 - **Suggested Fix:** Return `false` from `NullSafeEncoding.sortsNaturally()`, or handle null-last natural ordering explicitly in `AbstractMultiNavigableSet` rather than normalizing null-supporting comparators to `Comparator.naturalOrder()`.
 
-#### 15. [Medium] StringEncoding.convert() returns null despite supportsNull() == false (and PrimitiveEncoding.convert() NPE/RTE on null/VoidEncoding)
+#### 15. [Medium] StringEncoding.convert() returns null despite supportsNull() == false (and PrimitiveEncoding.convert() NPE/RTE on null/VoidEncoding) ✅
 
 - **Severity:** Medium
 - **Category:** API Contract Violation

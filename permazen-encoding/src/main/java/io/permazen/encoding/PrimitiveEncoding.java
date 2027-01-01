@@ -93,6 +93,8 @@ public abstract class PrimitiveEncoding<T> extends AbstractEncoding<T> {
 
         // Handle primitive types
         if (type instanceof PrimitiveEncoding<S> primitiveType) {
+            if (value == null)
+                throw new IllegalArgumentException("invalid null value");
             if (primitiveType instanceof NumberEncoding)
                 return this.convertNumber((Number)value);
             if (primitiveType instanceof BooleanEncoding)

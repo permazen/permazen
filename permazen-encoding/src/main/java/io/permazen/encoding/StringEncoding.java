@@ -184,10 +184,6 @@ public class StringEncoding extends AbstractEncoding<String> {
     @Override
     public <S> String convert(Encoding<S> type, S value) {
 
-        // Handle null
-        if (value == null)
-            return null;
-
         // Unwrap nullable types
         if (type instanceof NullSafeEncoding<S> nullSafe)
             type = nullSafe.inner;
