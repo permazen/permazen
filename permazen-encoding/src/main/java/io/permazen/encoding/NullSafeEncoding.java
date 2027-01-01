@@ -158,8 +158,15 @@ public class NullSafeEncoding<T> extends AbstractEncoding<T> {
 
     @Override
     public <S> T convert(Encoding<S> type, S value) {
-        Preconditions.checkArgument(type != null, "null type");
-        return value == null ? null : this.inner.convert(type, value);
+
+        // Handle null
+        if (value == null) {
+            Preconditions.checkArgument(type != null, "null type");
+            return null;
+        }
+
+        // Proceed with delegate
+        return this.inner.convert(type, value);
     }
 
     @Override
